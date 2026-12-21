@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<meta name="build" content="00e00bed20af">
+<title>Construct Bench · Thornbury Biologics</title>
+<meta name="description" content="Construct Bench: design the DNA for a glowing version of an enzyme, and get the eight checks and the gel back in a few seconds. Starter School's Cloning Job Challenge.">
+<style>
+html,body{height:100%;margin:0;background:#0b1630}
+#app{min-height:100vh}
+/* Thornbury Construct Bench. Every class is prefixed cb- so the mission videos can drop this view
+   into the template without its global .card / .pill / .lbl rules touching anything. */
+.cb {
+  --ink: #e8edf7; --dim: #9fb0cd; --line: #1f3358; --panel: #11203c; --panel2: #0d1a31;
+  --brass: #d9a441; --green: #4fd38a; --red: #ff7a6b; --amber: #ffc46b;
+  --ff: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--ff); color: var(--ink); background: #0b1630;
+  min-height: 100vh; container-type: inline-size;
+}
+.cb *, .cb *::before, .cb *::after { box-sizing: border-box; }
+.cb-wrap { max-width: 1080px; margin: 0 auto; padding: 18px 16px 72px; }
+
+/* header */
+.cb-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 14px; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.cb-mark { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--brass); }
+.cb-h1 { font-size: 25px; font-weight: 650; margin: 0; }
+.cb-sub { color: var(--dim); font-size: 14px; margin: 6px 0 0; }
+
+/* tabs */
+.cb-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 18px; }
+.cb-tab { font: 500 14px/1 var(--ff); color: var(--dim); background: transparent; border: 1px solid var(--line);
+  border-radius: 999px; padding: 9px 15px; cursor: pointer; }
+.cb-tab[aria-current="true"] { color: #0b1630; background: var(--brass); border-color: var(--brass); font-weight: 650; }
+.cb-tab:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+
+/* panels */
+.cb-panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 16px 18px; margin: 0 0 16px; }
+.cb-panel h2 { font-size: 17px; margin: 0 0 4px; font-weight: 650; }
+.cb-panel h3 { font-size: 15px; margin: 18px 0 6px; font-weight: 650; color: var(--amber); }
+.cb-note { color: var(--dim); font-size: 14px; line-height: 1.55; margin: 6px 0; }
+
+/* the five boxes */
+.cb-row { display: flex; flex-wrap: wrap; gap: 14px; margin: 12px 0 0; }
+.cb-field { flex: 1 1 220px; min-width: 0; }
+.cb-field > label { display: block; font-size: 13px; color: var(--dim); margin: 0 0 5px; }
+.cb-field select, .cb-field textarea, .cb-field input[type=text] {
+  width: 100%; background: var(--panel2); color: var(--ink); border: 1px solid var(--line);
+  border-radius: 8px; padding: 10px 11px; font: 15px/1.4 var(--ff);
+}
+.cb-field textarea { font-family: var(--mono); font-size: 14px; letter-spacing: .04em; resize: vertical; min-height: 78px; }
+.cb-field select:focus, .cb-field textarea:focus, .cb-field input:focus { outline: 2px solid var(--amber); outline-offset: 1px; }
+.cb-wide { flex: 1 1 100%; }
+
+.cb-btn { font: 650 15px/1 var(--ff); color: #0b1630; background: var(--brass); border: 0; border-radius: 9px;
+  padding: 13px 20px; cursor: pointer; }
+.cb-btn:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+.cb-btn2 { font: 500 14px/1 var(--ff); color: var(--ink); background: transparent; border: 1px solid var(--line);
+  border-radius: 8px; padding: 9px 13px; cursor: pointer; }
+.cb-btn2:hover { border-color: var(--brass); }
+.cb-acts { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 16px; }
+
+/* how the boxes were read */
+.cb-echo { background: var(--panel2); border-left: 3px solid var(--brass); border-radius: 0 8px 8px 0;
+  padding: 11px 13px; margin: 14px 0 0; font-size: 14px; line-height: 1.6; color: var(--dim); }
+.cb-echo b { color: var(--ink); font-weight: 600; }
+
+/* the eight checks */
+.cb-checks { list-style: none; margin: 10px 0 0; padding: 0; }
+.cb-check { display: flex; gap: 11px; padding: 11px 0; border-top: 1px solid var(--line); }
+.cb-check:first-child { border-top: 0; }
+.cb-dot { flex: 0 0 22px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+  font: 700 13px/1 var(--ff); color: #0b1630; margin-top: 1px; }
+.cb-dot.y { background: var(--green); }
+.cb-dot.n { background: var(--red); }
+.cb-dot.w { background: var(--line); color: var(--dim); }
+.cb-ctitle { font-size: 15px; font-weight: 600; }
+.cb-cmsg { font-size: 14px; line-height: 1.6; color: var(--dim); margin-top: 3px; }
+.cb-check.n .cb-cmsg { color: var(--ink); }
+
+/* results */
+.cb-grid { display: flex; flex-wrap: wrap; gap: 16px; }
+.cb-cell { flex: 1 1 300px; min-width: 0; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 13px 14px; }
+.cb-big { font: 650 22px/1.1 var(--ff); color: var(--amber); }
+.cb-seq { font-family: var(--mono); font-size: 12.5px; line-height: 1.7; letter-spacing: .06em;
+  word-break: break-all; color: var(--dim); background: var(--panel2); border: 1px solid var(--line);
+  border-radius: 8px; padding: 10px 11px; max-height: 190px; overflow: auto; }
+.cb-strip { display: flex; height: 26px; border-radius: 5px; overflow: hidden; margin: 10px 0 6px; }
+.cb-strip span { display: grid; place-items: center; font: 600 11px/1 var(--ff); color: #0b1630; overflow: hidden; }
+.cb-strip .enzyme { background: #6f8fc7; }
+.cb-strip .glow { background: var(--green); }
+.cb-strip .join { background: var(--brass); min-width: 8px; }
+
+/* gel */
+.cb-gel { display: flex; gap: 14px; align-items: stretch; margin-top: 10px; }
+.cb-lane { flex: 1 1 0; min-width: 0; background: #060e1f; border: 1px solid var(--line); border-radius: 8px;
+  position: relative; height: 300px; }
+.cb-lane > .cb-lanename { position: absolute; left: 0; right: 0; bottom: -22px; text-align: center; font-size: 12px; color: var(--dim); }
+.cb-band { position: absolute; left: 8%; right: 8%; height: 5px; border-radius: 3px; background: #cfe0ff; box-shadow: 0 0 7px rgba(207,224,255,.55); }
+.cb-band.l { background: #5e7ba8; }
+.cb-band span { position: absolute; right: 100%; margin-right: 7px; top: -6px; font: 11px/1 var(--mono); color: var(--dim); white-space: nowrap; }
+.cb-band.r span { right: auto; left: 100%; margin: 0 0 0 7px; }
+
+/* tables */
+.cb-table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 8px; }
+.cb-table th { text-align: left; font-weight: 600; color: var(--amber); border-bottom: 1px solid var(--line); padding: 7px 9px 7px 0; font-size: 13px; }
+.cb-table td { border-bottom: 1px solid var(--line); padding: 8px 9px 8px 0; color: var(--dim); }
+.cb-table td.cb-name { color: var(--ink); font-weight: 600; }
+.cb-table td.cb-m { font-family: var(--mono); letter-spacing: .05em; color: var(--ink); }
+
+/* the plasmid window, drawn base by base */
+.cb-win { font-family: var(--mono); font-size: 15px; letter-spacing: .12em; line-height: 2.1; overflow-x: auto; padding-bottom: 4px; }
+.cb-win i { font-style: normal; }
+.cb-win .s { color: #0b1630; background: var(--amber); border-radius: 3px; padding: 2px 1px; }
+.cb-win .c { color: var(--brass); font-weight: 700; }
+.cb-win .a { color: var(--green); font-weight: 700; }
+
+/* the record card */
+.cb-card { background: linear-gradient(170deg, #142844 0%, #0f1e38 100%); border: 1px solid var(--brass);
+  border-radius: 12px; padding: 18px 18px 20px; }
+.cb-card h2 { color: var(--brass); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; margin: 0 0 10px; }
+.cb-who { font: 700 32px/1.15 var(--ff); margin: 2px 0 2px; letter-spacing: -0.3px; }
+/* the card is screenshotted and shown to somebody: the name is second only to the title,
+   and one plain line says what the thing is before any enzyme name appears */
+.cb-what { color: var(--dim); font-size: 15px; line-height: 1.45; margin: 0 0 14px; max-width: 52ch; }
+@container (max-width: 560px) { .cb-who { font-size: 26px; } .cb-what { font-size: 14px; } }
+.cb-slot { border-top: 1px solid var(--line); padding: 11px 0; }
+.cb-slot .k { font-size: 13px; color: var(--dim); }
+.cb-slot .v { font-size: 15px; margin-top: 3px; }
+.cb-code { font: 700 17px/1 var(--mono); letter-spacing: .14em; color: var(--green); margin-top: 6px; }
+
+/* banners */
+.cb-ban { border-radius: 9px; padding: 11px 13px; font-size: 14px; line-height: 1.55; margin: 0 0 14px; }
+.cb-ban.bad { background: #3a1410; border: 1px solid var(--red); color: #ffd7d1; }
+.cb-ban.good { background: #0d2d1f; border: 1px solid var(--green); color: #c9f5de; }
+.cb-ban.info { background: #142844; border: 1px solid var(--line); color: var(--dim); }
+
+.cb-foot { color: var(--dim); font-size: 12.5px; line-height: 1.7; border-top: 1px solid var(--line); margin-top: 26px; padding-top: 14px; }
+.cb-foot a { color: var(--brass); }
+.cb-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@container (max-width: 560px) {
+  .cb-h1 { font-size: 21px; }
+  .cb-wrap { padding: 14px 12px 60px; }
+  .cb-field { flex-basis: 100%; }
+  .cb-gel { gap: 8px; }
+  .cb-lane { height: 230px; }
+  .cb-band span { font-size: 10px; }
+}
+
+/* the record card's pictures: the protein strip and a small gel, so the card is a picture, not a receipt */
+.cb-proof { display: flex; gap: 18px; margin: 10px 0 4px; align-items: flex-start; }
+.cb-proofa { flex: 1 1 58%; min-width: 0; }
+.cb-proofb { flex: 0 0 38%; min-width: 0; }
+.cb-gelsm { font-size: 11px; }
+/* .cb-lane carries a fixed 300px height, so the small gel has to override the LANE, not the row. */
+.cb-gelsm .cb-lane { height: 170px; }
+.cb-gelsm .cb-lanename { font-size: 10px; bottom: -18px; }
+/* on the card the gel sits at the right edge, so a number hung outside its lane gets clipped:
+   put the small gel's band numbers inside the lane, just above the band */
+.cb-gelsm .cb-band.r span { left: auto; right: 6px; margin: 0; top: -13px; }
+.cb-proofb { padding-bottom: 22px; }   /* room for the lane names, which hang below the lanes */
+.cb-brag { color: var(--green); margin-top: 8px; }
+@container (max-width: 560px) { .cb-proof { flex-direction: column; } .cb-proofb { flex: 1 1 auto; width: 100%; } .cb-gelsm .cb-lane { height: 190px; } }
+
+/* record card: the glowing protein is the hero, the route line is its caption */
+.cb-hero { margin: 10px 0 6px; }
+.cb-stripbig { height: 34px; border-radius: 6px; }
+.cb-stripbig span.glow { box-shadow: 0 0 14px var(--green) inset, 0 0 10px rgba(61,220,132,.55); }
+.cb-herocap { margin: 6px 0 0; font: 400 13px/1.45 var(--ff); color: var(--ink2); }
+.cb-route { margin: 8px 0 10px; padding: 8px 10px; border-radius: 6px;
+  background: rgba(255,255,255,.06); font: 600 14px/1.4 var(--ff); color: var(--ink); }
+@container (max-width: 560px) { .cb-stripbig { height: 26px; } .cb-route { font-size: 13px; } }
+
+/* the empty record card shows the two slots it will fill */
+.cb-heroempty { opacity: .55 }
+.cb-stripempty { background: repeating-linear-gradient(135deg, #2a2118 0 8px, #221b14 8px 16px); box-shadow: none }
+
+/* the route reads first and reads big; the glow on the strip actually glows */
+.cb-route { font-size: 17px; font-weight: 600; color: var(--ink); line-height: 1.35; margin: 2px 0 10px; }
+.cb-stripbig .glow { animation: cb-pulse 2.6s ease-in-out infinite; }
+@keyframes cb-pulse {
+  0%, 100% { box-shadow: inset 0 0 14px rgba(120,255,170,.45); filter: brightness(1); }
+  50%      { box-shadow: inset 0 0 26px rgba(120,255,170,.95); filter: brightness(1.18); }
+}
+@media (prefers-reduced-motion: reduce) { .cb-stripbig .glow { animation: none; } }
+.cb-code { font-size: 15px; }
+/* the numbers line sits beside the gel, not above a column of empty space */
+.cb-proof { align-items: center; }
+.cb-proofa { flex: 1 1 auto; }
+.cb-proofb { flex: 0 0 300px; max-width: 46%; }
+
+/* the record card's payoff picture: Ines's line, lit */
+.cb-line { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px; }
+.cb-lk { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--amber); margin-bottom: 8px; }
+.cb-pipe { display: flex; align-items: center; gap: 0; height: 34px; margin-bottom: 4px; }
+/* without names under them the shapes read as a slider, so each one says what it is */
+.cb-pipel { display: flex; margin-bottom: 8px; font-size: 11px; color: var(--dim); }
+.cb-pipel > span { flex: 1 1 0; }
+.cb-pipel > span:nth-child(2) { text-align: center; }
+.cb-pipel > span:nth-child(3) { text-align: right; }
+.cb-tank, .cb-bottle { flex: 0 0 auto; background: #4a5a74; border-radius: 4px; }
+.cb-tank { width: 40px; height: 30px; }
+.cb-bottle { width: 16px; height: 24px; border-radius: 3px 3px 6px 6px; }
+.cb-run { flex: 1 1 0; height: 12px; border-radius: 2px; }
+.cb-lit { background: #5ef2a4; box-shadow: 0 0 14px rgba(94,242,164,.75); animation: cb-pulse2 2.6s ease-in-out infinite; }
+.cb-dark { background: #26303f; }
+.cb-valve { flex: 0 0 auto; width: 16px; height: 22px; background: var(--amber); border-radius: 3px; position: relative; }
+.cb-valve > i { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); width: 2px; height: 9px; background: var(--amber); }
+@keyframes cb-pulse2 { 0%,100% { filter: brightness(1) } 50% { filter: brightness(1.3) } }
+@media (prefers-reduced-motion: reduce) { .cb-lit { animation: none } }
+
+/* the band sizes mean nothing to somebody who did not do the challenge, so the gel says what it is */
+.cb-gelcap { margin: 24px 0 0; font-size: 12px; line-height: 1.4; color: var(--dim); text-align: right; }
+/* the code is a sign-off, not a grade */
+.cb-seal { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 10px; }
+.cb-seal .k { color: var(--amber); }
+@container (max-width: 560px) { .cb-gelcap { text-align: left; } }
+
+/* ---- V2, after Astra's V1 review ---- */
+
+/* #4 · the save state, on every tab that has boxes on it */
+.cb-save { font: 600 13px/1 var(--ff); padding: 6px 10px; border-radius: 999px; margin: 0;
+  background: rgba(61,220,132,.13); border: 1px solid var(--green); color: var(--green); white-space: nowrap; }
+.cb-save.cb-savedirty { background: rgba(240,180,70,.14); border-color: var(--amber); color: var(--amber); }
+.cb-save.cb-savebad { background: #3a1410; border-color: var(--red); color: #ffd7d1; white-space: normal; }
+
+/* #16 · the one-screenshot card. Everything a reviewer has to read stays; the gel, the captions,
+   the brag line and the picture of Ines's line come off, because they are on the share link. */
+.cb-eight { font: 700 15px/1.3 var(--ff); color: var(--green); margin: 2px 0 6px; }
+.cb-cardsm { padding: 14px 16px 16px; }
+.cb-cardsm .cb-who { font-size: 26px; margin-bottom: 0; }
+.cb-cardsm .cb-what { font-size: 13px; margin-bottom: 10px; max-width: 60ch; }
+.cb-cardsm .cb-slot { padding: 8px 0; }
+.cb-cardsm .cb-route { font-size: 14px; margin: 2px 0 4px; padding: 5px 8px; }
+.cb-cardsm .cb-hero { margin: 4px 0 0; }
+.cb-cardsm .cb-stripbig { height: 18px; }
+@container (max-width: 560px) {
+  .cb-cardsm .cb-who { font-size: 22px; }
+  .cb-cardsm .cb-stripbig { height: 15px; }
+}
+
+</style>
+</head>
+<body>
+<div id="app" class="cb"></div>
+<script>
+window.CBD = {"enzymes":{"EcoRI":{"name":"EcoRI","tube":"EcoRI-HF","cat":"R3101S","pack":"10,000 units","price":71.0,"rec":"GAATTC","ct":1,"cb":5,"side":5,"letters":"AATT"},"BglII":{"name":"BglII","tube":"BglII","cat":"R0144S","pack":"2,000 units","price":72.0,"rec":"AGATCT","ct":1,"cb":5,"side":5,"letters":"GATC"},"SalI":{"name":"SalI","tube":"SalI-HF","cat":"R3138S","pack":"2,000 units","price":75.0,"rec":"GTCGAC","ct":1,"cb":5,"side":5,"letters":"TCGA"},"SacI":{"name":"SacI","tube":"SacI-HF","cat":"R3156S","pack":"2,000 units","price":75.0,"rec":"GAGCTC","ct":5,"cb":1,"side":3,"letters":"AGCT"},"PstI":{"name":"PstI","tube":"PstI-HF","cat":"R3140S","pack":"10,000 units","price":77.0,"rec":"CTGCAG","ct":5,"cb":1,"side":3,"letters":"TGCA"},"SmaI":{"name":"SmaI","tube":"SmaI","cat":"R0141S","pack":"2,000 units","price":78.0,"rec":"CCCGGG","ct":3,"cb":3,"side":0,"letters":""},"KpnI":{"name":"KpnI","tube":"KpnI-HF","cat":"R3142S","pack":"4,000 units","price":80.0,"rec":"GGTACC","ct":5,"cb":1,"side":3,"letters":"GTAC"},"SphI":{"name":"SphI","tube":"SphI-HF","cat":"R3182S","pack":"500 units","price":80.0,"rec":"GCATGC","ct":5,"cb":1,"side":3,"letters":"CATG"},"XbaI":{"name":"XbaI","tube":"XbaI","cat":"R0145S","pack":"3,000 units","price":82.0,"rec":"TCTAGA","ct":1,"cb":5,"side":5,"letters":"CTAG"},"XhoI":{"name":"XhoI","tube":"XhoI","cat":"R0146S","pack":"5,000 units","price":82.0,"rec":"CTCGAG","ct":1,"cb":5,"side":5,"letters":"TCGA"},"NheI":{"name":"NheI","tube":"NheI-HF","cat":"R3131S","pack":"1,000 units","price":83.0,"rec":"GCTAGC","ct":1,"cb":5,"side":5,"letters":"CTAG"},"SpeI":{"name":"SpeI","tube":"SpeI-HF","cat":"R3133S","pack":"500 units","price":83.0,"rec":"ACTAGT","ct":1,"cb":5,"side":5,"letters":"CTAG"}},"sheetOrder":["EcoRI","BglII","SalI","SacI","PstI","SmaI","KpnI","SphI","XbaI","XhoI","NheI","SpeI"],"priceDate":"21 December 2026","products":{"TB-7":{"id":"TB-7","name":"Protease TB-7","practice":true,"dna":"ATGTGCGTGAAAAAGAAAAATGTGATGACAAGTGTTTCATTGGCTGTCCCTCTTCTGTTTTCAGCAGGGTTTGGAGGATCCATAGCAAATGCCGAGACGGTCTCCAAAACAGATAGTGAAAAAAGCTATATTGTTGGTTTTAAAGCCTCTGCCACCACAAACAGCTCTAAGAAACAAGCTGTCATTCAAAATGGTGGAAAACTAGAAAAACAATACCGCCTCATTAATGCTGCACAAGTGAAAATGTCCGAACAAGCCGCCAAAAAACTTGAACATGACCCTAGCATTGCTTACGTAGAAGAAGACCATAAAGCAGAAGCATATGCACAAACCGTCCCTTATGGAATCCCTCAAATCAAAGCTCCAGCTGTACACGCTCAAGGTTATAAAGGTGCTAATGTCAAAGTAGCTGTCCTTGATACTGGAATCCACGCTGCACACCCTGACTTAAATGTTGCAGGCGGTGCGAGCTTCGTCCCCTCAGAGCCAAATGCCACCCAAGACTTTCAATCACACGGAACTCACGTAGCTGGAACCATCGCTGCCCTTGATAACACAATTGGTGTTCTTGGGGTCGCTCCAAGCGCTTCCCTATATGCTGTGAAAGTATTAGACCGTTATGGTGACGGACAATACAGTTGGATCATTAGCGGTATTGAGTGGGCTGTAGCCAATAACATGGATGTCATCAACATGAGCTTAGGCGGAGCAAGCGGTTCAACAGCGCTTAAAAATGCTGTTGATACAGCAAATAACCGTGGAGTCGTTGTTGTTGCCGCCGCAGGTAATTCAGGCTCTAGTAGCTCTAGAAGTACAGTTGGCTATCCAGCAAAATACGAGTCTACAATTGCTGTTGCCAATGTAAACAGTAACAATGTCAGAAACTCATCTTCTAGCGCAGGTCCTGAATTAGATGTTTCTGCACCTGGTACTTCTATTTTAAGTACAGTGCCAAGCAGTGGATACACTTCTTATACTGGAACATCTATGGCGTCTCCTCATGTAGCAGGAGCAGCAGCGCTTATTCTTTCTAAAAATCCGAACCTAACAAATTCACAGGTTCGCCAGCGCTTAGAAAATACAGCGACACCGCTTGGTGACTCATTCTATTATGGAAAAGGGTTAATCAACGTTCAAGCGGCTTCTAACTAA","acc":"OP610065.1","signal":31,"job":"breaks protein apart, the way laundry powder does"},"TB-40":{"id":"TB-40","name":"Chitinase TB-40","practice":false,"dna":"ATGTTAAACAAGTTCAAATTTTTTTGTTGTATTTTAGTAATGTTCTTACTTCTACCGTTATCCCCTTTCCAAGCACAAGCAGCAAACAATTTAGGTTCAAAATTACTCGTTGGATACTGGCATAATTTTGATAACGGTACTGGCATTATTAAATTAAAAGACGTTTCACCAAAATGGGATGTAATCAATGTATCTTTTGGTGAAACTGGTGGTGATCGTTCCACTGTTGAATTTTCTCCTGTGTATGGTACAGATGTAGAATTCAAATCAGATATTTCTTATTTAAAAAGTAAAGGAAAGAAAATAGTTCTTTCAATAGGTGGACAAAATGGGGTCGTTTTACTTCCTGACAATGCCGCTAAGGATCGTTTTATTAATTCCATACAATCTCTGATCGATAAATACGGTTTTGACGGAATAGATATTGACCTTGAATCAGGTATTTACTTAAACGGAAATGACACTAACTTCAAAAACCCAACTACCCCTCAAATCGTAAATCTTATTTCAGCTATTCGAACAATCTCAGATCATTATGGTCCAGATTTTCTATTAAGCATGGCCCCTGAAACAGCTTATGTTCAAGGCGGATATAGCGCATATGGAAGCATATGGGGTGCATATTTACCAATTATTTATGGAGTGAAAGATAAACTAACATACATTCACGTTCAACACTACAACGCTGGTAGCGGGATTGGAATGGACGGTAATAACTACAATCAAGGTACTGCAGACTACGAGGTCGCTATGGCAGATATGCTCTTACATGGTTTTCCTGTAGGTGGTAATGCAAATAACATTTTCCCAGCTCTTCGTTCAGATCAAGTCATGATTGGGCTTCCAGCAGCACCAGCGGCAGCTCCAAGTGGTGGATACATTTCGCCAACTGAAATGAAAAAAGCTTTAAATTATATCATTAAAGGAGTTCCATTCGGAGGAAAGTATAAACTTTCTAACCAGAGTGGCTATCCTGCATTCCGCGGCCTAATGTCTTGGTCTATTAATTGGGATGCAAAAAACAACTTTGAATTCTCTAGTAACTATAGAACATATTTTGATGGTCTTTCCTTGCAAAAATAA","acc":"OP948079.1","signal":27,"job":"breaks down chitin, the hard shell of fungi and insects"},"TB-11":{"id":"TB-11","name":"Catalase TB-11","practice":false,"dna":"ATGAGTTCAAATAAACTGACAACTAGCTGGGGCGCTCCGGTTGGAGATAATCAAAACTCAATGACTGCCGGTTCTCGCGGACCAACTTTAATTCAAGATGTACATTTACTCGAAAAATTGGCCCATTTCAACCGAGAACGTGTTCCTGAACGTGTTGTTCACGCCAAAGGAGCAGGCGCACACGGATATTTTGAAGTGACAAACGACGTAACAAAATACACGAAAGCCGCTTTCCTTTCTGAAGTCGGCAAACGCACACCGTTGTTCATCCGTTTCTCAACAGTTGCCGGTGAACTTGGCTCTGCTGACACAGTTCGCGACCCGCGCGGATTTGCTGTTAAATTTTATACTGAAGAAGGAAACTACGACATCGTCGGCAACAATACGCCTGTATTCTTTATCCGCGATGCGATTAAGTTCCCTGATTTCATCCATACACAAAAAAGAGATCCAAAAACACACCTGAAAAACCCTACGGCTGTATGGGATTTCTGGTCACTTTCACCAGAGTCACTGCACCAAGTGACAATCCTGATGTCTGACCGCGGAATTCCTGCGACACTTCGCCACATGCACGGCTTCGGAAGCCATACATTCAAATGGACAAATGCCGAACCCGAAGGCGTATGGATTAAATATCACTTTAAAACAGAACAAGGCGTGAAAAACCTTGATGTCAATACGGCAGCAAAAATTGCCGGTGAAAACCCTGATTACCATACAGAAGACCTTTTCAACGCAATCGAAAACGGTGATTATCCTGCATGGAAACTATATGTGCAAATCATGCCTTTAGAAGATGCAAATACGTACCGTTTCGATCCGTTTGATGTCACAAAAGTTTGGTCTCAAAAAGACTACCCGTTAATCGAGGTCGGACGCATGGTTCTAGACAGAAATCCGGAAAACTACTTTGCAGAGGTAGAACAAGCGACATTTTCACCTGGAACCCTCGTGCCTGGTATTGATGTTTCACCGGATAAAATGCTTCAAGGTCGACTTTTTGCTTATCATGATGCACACCGCTACCGTGTCGGTGCAAACCATCAAGCGCTGCCAATCAACCGCGCACGCAACAAAGTAAACAATTATCAGCGTGATGGGCAAATGCGTTTTGATGATAACGGCGGCGGATCTGTGTATTACGAGCCTAACAGCTTCGGCGGTCCAAAAGAGTCACCTGAGGATAAGCAAGCAGCATATCCGGTACAAGGTATCGCTGACAGCGTAAGCTACGATCACTACGATCACTACACTCAAGCCGGCGATCTGTATCGTTTAATGAGTGAAGATGAACGTACCCGCCTTGTTGAAAATATCGTTAATGCCATGAAGCCGGTAGAAAAAGAAGAAATCAAGCTGCGCCAAATCGAGCACTTCTACAAAGCGGATCCTGAATACGGAAAACGCGTGGCAGAAGGCCTTGGATTGCCGATTAAAAAAGATTCTTAA","acc":"M80796.1","signal":0,"job":"breaks hydrogen peroxide into water and oxygen"}},"plasmids":{"GC1":{"id":"GC1","name":"pTB-GC1","tag":"back","dna":"GCGCCCAATACGCAAACCGCCTCTCCCCGCGCGTTGGCCGATTCATTAATGCAGCTGGCACGACAGGTTTCCCGACTGGAAAGCGGGCAGTGAGCGCAACGCAATTAATGTGAGTTAGCTCACTCATTAGGCACCCCAGGCTTTACACTTTATGCTTCCGGCTCGTATGTTGTGTGGAATTGTGAGCGGATAACAATTTCACACAGGAAACAGCTATGGGTGTCGACGGTCTAGAGGGTACCGGGAATTCGGTGAGTAAAGGAGAAGAACTTTTCACTGGAGTTGTCCCAATTCTTGTTGAATTAGATGGTGATGTTAATGGGCACAAATTTTCTGTCAGTGGAGAGGGTGAAGGTGATGCAACATACGGAAAACTTACCCTTAAATTTATTTGCACTACTGGAAAACTACCTGTTCCATGGCCAACACTTGTCACTACTTTCTCTTATGGTGTTCAATGCTTTTCAAGATACCCAGATCATATGAAACAGCATGACTTTTTCAAGAGTGCCATGCCCGAAGGTTATGTACAGGAAAGAACTATATTTTTCAAAGATGACGGGAACTACAAGACACGTGCTGAAGTCAAGTTTGAAGGTGATACCCTTGTTAATAGAATCGAGTTAAAAGGTATTGATTTTAAAGAAGATGGAAACATTCTTGGACACAAATTGGAATACAACTATAACTCACACAATGTATACATCATGGCAGACAAACAAAAGAATGGAATCAAAGTTAACTTCAAAATTAGACACAACATTGAAGATGGAAGCGTTCAACTAGCAGACCATTATCAACAAAATACTCCAATTGGCGATGGCCCTGTCCTTTTACCAGACAACCATTACCTGTCCACACAATCTGCCCTTTCGAAAGATCCCAACGAAAAGAGAGACCACATGGTCCTTCTTGAGTTTGTAACAGCTGCTGGGATTACACATGGCATGGATGAACTATACAAATAAACTGGCCGTCGTTTTACAACGTCGTGACTGGGAAAACCCTGGCGTTACCCAACTTAATCGCCTTGCAGCACATCCCCCTTTCGCCAGCTGGCGTAATAGCGAAGAGGCCCGCACCGATCGCCCTTCCCAACAGTTGCGCAGCCTGAATGGCGAATGGCGCCTGATGCGGTATTTTCTCCTTACGCATCTGTGCGGTATTTCACACCGCATATGGTGCACTCTCAGTACAATCTGCTCTGATGCCGCATAGTTAAGCCAGCCCCGACACCCGCCAACACCCGCTGACGCGCCCTGACGGGCTTGTCTGCTCCCGGCATCCGCTTACAGACAAGCTGTGACCGTCTCCGGGAGCTGCATGTGTCAGAGGTTTTCACCGTCATCACCGAAACGCGCGAGACGAAAGGGCCTCGTGATACGCCTATTTTTATAGGTTAATGTCATGATAATAATGGTTTCTTAGACGTCAGGTGGCACTTTTCGGGGAAATGTGCGCGGAACCCCTATTTGTTTATTTTTCTAAATACATTCAAATATGTATCCGCTCATGAGACAATAACCCTGATAAATGCTTCAATAATATTGAAAAAGGAAGAGTATGAGTATTCAACATTTCCGTGTCGCCCTTATTCCCTTTTTTGCGGCATTTTGCCTTCCTGTTTTTGCTCACCCAGAAACGCTGGTGAAAGTAAAAGATGCTGAAGATCAGTTGGGTGCACGAGTGGGTTACATCGAACTGGATCTCAACAGCGGTAAGATCCTTGAGAGTTTTCGCCCCGAAGAACGTTTTCCAATGATGAGCACTTTTAAAGTTCTGCTATGTGGCGCGGTATTATCCCGTATTGACGCCGGGCAAGAGCAACTCGGTCGCCGCATACACTATTCTCAGAATGACTTGGTTGAGTACTCACCAGTCACAGAAAAGCATCTTACGGATGGCATGACAGTAAGAGAATTATGCAGTGCTGCCATAACCATGAGTGATAACACTGCGGCCAACTTACTTCTGACAACGATCGGAGGACCGAAGGAGCTAACCGCTTTTTTGCACAACATGGGGGATCATGTAACTCGCCTTGATCGTTGGGAACCGGAGCTGAATGAAGCCATACCAAACGACGAGCGTGACACCACGATGCCTGTAGCAATGGCAACAACGTTGCGCAAACTATTAACTGGCGAACTACTTACTCTAGCTTCCCGGCAACAATTAATAGACTGGATGGAGGCGGATAAAGTTGCAGGACCACTTCTGCGCTCGGCCCTTCCGGCTGGCTGGTTTATTGCTGATAAATCTGGAGCCGGTGAGCGTGGGTCTCGCGGTATCATTGCAGCACTGGGGCCAGATGGTAAGCCCTCCCGTATCGTAGTTATCTACACGACGGGGAGTCAGGCAACTATGGATGAACGAAATAGACAGATCGCTGAGATAGGTGCCTCACTGATTAAGCATTGGTAACTGTCAGACCAAGTTTACTCATATATACTTTAGATTGATTTAAAACTTCATTTTTAATTTAAAAGGATCTAGGTGAAGATCCTTTTTGATAATCTCATGACCAAAATCCCTTAACGTGAGTTTTCGTTCCACTGAGCGTCAGACCCCGTAGAAAAGATCAAAGGATCTTCTTGAGATCCTTTTTTTCTGCGCGTAATCTGCTGCTTGCAAACAAAAAAACCACCGCTACCAGCGGTGGTTTGTTTGCCGGATCAAGAGCTACCAACTCTTTTTCCGAAGGTAACTGGCTTCAGCAGAGCGCAGATACCAAATACTGTTCTTCTAGTGTAGCCGTAGTTAGGCCACCACTTCAAGAACTCTGTAGCACCGCCTACATACCTCGCTCTGCTAATCCTGTTACCAGTGGCTGCTGCCAGTGGCGATAAGTCGTGTCTTACCGGGTTGGACTCAAGACGATAGTTACCGGATAAGGCGCAGCGGTCGGGCTGAACGGGGGGTTCGTGCACACAGCCCAGCTTGGAGCGAACGACCTACACCGAACTGAGATACCTACAGCGTGAGCTATGAGAAAGCGCCACGCTTCCCGAAGGGAGAAAGGCGGACAGGTATCCGGTAAGCGGCAGGGTCGGAACAGGAGAGCGCACGAGGGAGCTTCCAGGGGGAAACGCCTGGTATCTTTATAGTCCTGTCGGGTTTCGCCACCTCTGACTTGAGCGTCGATTTTTGTGATGCTCGTCAGGGGGGCGGAGCCTATGGAAAAACGCCAGCAACGCGGCCTTTTTACGGTTCCTGGCCTTTTGCTGGCCTTTTGCTCACATGTTCTTTCCTGCGTTATCCCCTGATTCTGTGGATAACCGTATTACCGCCTTTGAGTGAGCTGATACCGCTCGCCGCAGCCGAACGACCGAGCGCAGCGAGTCAGTGAGCGAGGAAGCGGAAGA"},"GN1":{"id":"GN1","name":"pTB-GN1","tag":"front","dna":"GCGCCCAATACGCAAACCGCCTCTCCCCGCGCGTTGGCCGATTCATTAATGCAGCTGGCACGACAGGTTTCCCGACTGGAAAGCGGGCAGTGAGCGCAACGCAATTAATGTGAGTTAGCTCACTCATTAGGCACCCCAGGCTTTACACTTTATGCTTCCGGCTCGTATGTTGTGTGGAATTGTGAGCGGATAACAATTTCACACAGGAAACAGCTATGAGTAAAGGAGAAGAACTTTTCACTGGAGTTGTCCCAATTCTTGTTGAATTAGATGGTGATGTTAATGGGCACAAATTTTCTGTCAGTGGAGAGGGTGAAGGTGATGCAACATACGGAAAACTTACCCTTAAATTTATTTGCACTACTGGAAAACTACCTGTTCCATGGCCAACACTTGTCACTACTTTCTCTTATGGTGTTCAATGCTTTTCAAGATACCCAGATCATATGAAACAGCATGACTTTTTCAAGAGTGCCATGCCCGAAGGTTATGTACAGGAAAGAACTATATTTTTCAAAGATGACGGGAACTACAAGACACGTGCTGAAGTCAAGTTTGAAGGTGATACCCTTGTTAATAGAATCGAGTTAAAAGGTATTGATTTTAAAGAAGATGGAAACATTCTTGGACACAAATTGGAATACAACTATAACTCACACAATGTATACATCATGGCAGACAAACAAAAGAATGGAATCAAAGTTAACTTCAAAATTAGACACAACATTGAAGATGGAAGCGTTCAACTAGCAGACCATTATCAACAAAATACTCCAATTGGCGATGGCCCTGTCCTTTTACCAGACAACCATTACCTGTCCACACAATCTGCCCTTTCGAAAGATCCCAACGAAAAGAGAGACCACATGGTCCTTCTTGAGTTTGTAACAGCTGCTGGGATTACACATGGCATGGATGAACTATACAAAGGTGGAGTCGACGGTCTAGAGGGTACCGGGAATTCTAAACTGGCCGTCGTTTTACAACGTCGTGACTGGGAAAACCCTGGCGTTACCCAACTTAATCGCCTTGCAGCACATCCCCCTTTCGCCAGCTGGCGTAATAGCGAAGAGGCCCGCACCGATCGCCCTTCCCAACAGTTGCGCAGCCTGAATGGCGAATGGCGCCTGATGCGGTATTTTCTCCTTACGCATCTGTGCGGTATTTCACACCGCATATGGTGCACTCTCAGTACAATCTGCTCTGATGCCGCATAGTTAAGCCAGCCCCGACACCCGCCAACACCCGCTGACGCGCCCTGACGGGCTTGTCTGCTCCCGGCATCCGCTTACAGACAAGCTGTGACCGTCTCCGGGAGCTGCATGTGTCAGAGGTTTTCACCGTCATCACCGAAACGCGCGAGACGAAAGGGCCTCGTGATACGCCTATTTTTATAGGTTAATGTCATGATAATAATGGTTTCTTAGACGTCAGGTGGCACTTTTCGGGGAAATGTGCGCGGAACCCCTATTTGTTTATTTTTCTAAATACATTCAAATATGTATCCGCTCATGAGACAATAACCCTGATAAATGCTTCAATAATATTGAAAAAGGAAGAGTATGAGTATTCAACATTTCCGTGTCGCCCTTATTCCCTTTTTTGCGGCATTTTGCCTTCCTGTTTTTGCTCACCCAGAAACGCTGGTGAAAGTAAAAGATGCTGAAGATCAGTTGGGTGCACGAGTGGGTTACATCGAACTGGATCTCAACAGCGGTAAGATCCTTGAGAGTTTTCGCCCCGAAGAACGTTTTCCAATGATGAGCACTTTTAAAGTTCTGCTATGTGGCGCGGTATTATCCCGTATTGACGCCGGGCAAGAGCAACTCGGTCGCCGCATACACTATTCTCAGAATGACTTGGTTGAGTACTCACCAGTCACAGAAAAGCATCTTACGGATGGCATGACAGTAAGAGAATTATGCAGTGCTGCCATAACCATGAGTGATAACACTGCGGCCAACTTACTTCTGACAACGATCGGAGGACCGAAGGAGCTAACCGCTTTTTTGCACAACATGGGGGATCATGTAACTCGCCTTGATCGTTGGGAACCGGAGCTGAATGAAGCCATACCAAACGACGAGCGTGACACCACGATGCCTGTAGCAATGGCAACAACGTTGCGCAAACTATTAACTGGCGAACTACTTACTCTAGCTTCCCGGCAACAATTAATAGACTGGATGGAGGCGGATAAAGTTGCAGGACCACTTCTGCGCTCGGCCCTTCCGGCTGGCTGGTTTATTGCTGATAAATCTGGAGCCGGTGAGCGTGGGTCTCGCGGTATCATTGCAGCACTGGGGCCAGATGGTAAGCCCTCCCGTATCGTAGTTATCTACACGACGGGGAGTCAGGCAACTATGGATGAACGAAATAGACAGATCGCTGAGATAGGTGCCTCACTGATTAAGCATTGGTAACTGTCAGACCAAGTTTACTCATATATACTTTAGATTGATTTAAAACTTCATTTTTAATTTAAAAGGATCTAGGTGAAGATCCTTTTTGATAATCTCATGACCAAAATCCCTTAACGTGAGTTTTCGTTCCACTGAGCGTCAGACCCCGTAGAAAAGATCAAAGGATCTTCTTGAGATCCTTTTTTTCTGCGCGTAATCTGCTGCTTGCAAACAAAAAAACCACCGCTACCAGCGGTGGTTTGTTTGCCGGATCAAGAGCTACCAACTCTTTTTCCGAAGGTAACTGGCTTCAGCAGAGCGCAGATACCAAATACTGTTCTTCTAGTGTAGCCGTAGTTAGGCCACCACTTCAAGAACTCTGTAGCACCGCCTACATACCTCGCTCTGCTAATCCTGTTACCAGTGGCTGCTGCCAGTGGCGATAAGTCGTGTCTTACCGGGTTGGACTCAAGACGATAGTTACCGGATAAGGCGCAGCGGTCGGGCTGAACGGGGGGTTCGTGCACACAGCCCAGCTTGGAGCGAACGACCTACACCGAACTGAGATACCTACAGCGTGAGCTATGAGAAAGCGCCACGCTTCCCGAAGGGAGAAAGGCGGACAGGTATCCGGTAAGCGGCAGGGTCGGAACAGGAGAGCGCACGAGGGAGCTTCCAGGGGGAAACGCCTGGTATCTTTATAGTCCTGTCGGGTTTCGCCACCTCTGACTTGAGCGTCGATTTTTGTGATGCTCGTCAGGGGGGCGGAGCCTATGGAAAAACGCCAGCAACGCGGCCTTTTTACGGTTCCTGGCCTTTTGCTGGCCTTTTGCTCACATGTTCTTTCCTGCGTTATCCCCTGATTCTGTGGATAACCGTATTACCGCCTTTGAGTGAGCTGATACCGCTCGCCGCAGCCGAACGACCGAGCGCAGCGAGTCAGTGAGCGAGGAAGCGGAAGA"}},"gfp":"ATGAGTAAAGGAGAAGAACTTTTCACTGGAGTTGTCCCAATTCTTGTTGAATTAGATGGTGATGTTAATGGGCACAAATTTTCTGTCAGTGGAGAGGGTGAAGGTGATGCAACATACGGAAAACTTACCCTTAAATTTATTTGCACTACTGGAAAACTACCTGTTCCATGGCCAACACTTGTCACTACTTTCTCTTATGGTGTTCAATGCTTTTCAAGATACCCAGATCATATGAAACAGCATGACTTTTTCAAGAGTGCCATGCCCGAAGGTTATGTACAGGAAAGAACTATATTTTTCAAAGATGACGGGAACTACAAGACACGTGCTGAAGTCAAGTTTGAAGGTGATACCCTTGTTAATAGAATCGAGTTAAAAGGTATTGATTTTAAAGAAGATGGAAACATTCTTGGACACAAATTGGAATACAACTATAACTCACACAATGTATACATCATGGCAGACAAACAAAAGAATGGAATCAAAGTTAACTTCAAAATTAGACACAACATTGAAGATGGAAGCGTTCAACTAGCAGACCATTATCAACAAAATACTCCAATTGGCGATGGCCCTGTCCTTTTACCAGACAACCATTACCTGTCCACACAATCTGCCCTTTCGAAAGATCCCAACGAAAAGAGAGACCACATGGTCCTTCTTGAGTTTGTAACAGCTGCTGGGATTACACATGGCATGGATGAACTATACAAATAA","window":"GTCGACGGTCTAGAGGGTACCGGGAATTC"};
+
+/* Thornbury Construct Bench · the engine. Pure functions, no DOM, no storage.
+     TB.run(design)   -> the whole answer: how the boxes were read, the eight checks, the finished plasmid,
+                         the protein, the gel and the route stamp.
+   design = { product:'TB-40', plasmid:'GC1', vec5:'SalI', vec3:'KpnI', fwd:'…', rev:'…' }
+   Needs data.js (window.CBD) loaded first. Every enzyme site and cut position comes from NEBcutter 3.0's
+   own enzyme table; every sequence comes from its GenBank record. See research/sequences.md and enzymes.md. */
+(function (G) {
+  'use strict';
+  var D = G.CBD;
+
+  /* ---------- DNA basics ---------- */
+  var COMP = { A: 'T', C: 'G', G: 'C', T: 'A' };
+  function rc(s) { var o = '', i; for (i = s.length - 1; i >= 0; i--) o += COMP[s[i]] || 'N'; return o; }
+  var CODON = (function () {
+    var b = 'TCAG', aa = 'FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG', t = {}, k = 0, i, j, m;
+    for (i = 0; i < 4; i++) for (j = 0; j < 4; j++) for (m = 0; m < 4; m++) t[b[i] + b[j] + b[m]] = aa[k++];
+    return t;
+  })();
+  function translate(s) { var o = '', i; for (i = 0; i + 2 < s.length; i += 3) o += (CODON[s.substr(i, 3)] || 'X'); return o; }
+  function clean(s) {
+    // A FASTA header, spaces, numbers, line breaks and lower case are all fine. Anything else gets named.
+    var lines = String(s == null ? '' : s).split(/\r?\n/), kept = [], bad = null, ln = 0, i, j, t, c;
+    for (i = 0; i < lines.length; i++) {
+      ln++; t = lines[i];
+      if (/^\s*[>;]/.test(t)) continue;
+      for (j = 0; j < t.length; j++) {
+        c = t[j].toUpperCase();
+        if (c === ' ' || c === '\t' || (c >= '0' && c <= '9')) continue;
+        if (c === 'A' || c === 'C' || c === 'G' || c === 'T') { kept.push(c); continue; }
+        if (!bad) bad = { line: ln, at: j + 1, ch: t[j] };
+      }
+    }
+    return { seq: kept.join(''), bad: bad };
+  }
+  function count(hay, needle, circular) {
+    var s = circular ? hay + hay.slice(0, needle.length - 1) : hay, n = 0, i = s.indexOf(needle);
+    while (i !== -1) { if (i < hay.length) n++; i = s.indexOf(needle, i + 1); }
+    return n;
+  }
+  function positions(hay, needle) { var out = [], i = hay.indexOf(needle); while (i !== -1) { out.push(i + 1); i = hay.indexOf(needle, i + 1); } return out; }
+  function end(e) { var v = D.enzymes[e]; return v.side + ':' + v.letters; }
+  function endText(e) { var v = D.enzymes[e]; return v.side === 0 ? 'a flat end, with nothing hanging' : v.side + '\u2032 ' + v.letters; }
+  function plural(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
+
+  /* ---------- reading a primer ---------- */
+  // A primer is four parts: clamp, cut site, filler, and the part that matches the gene.
+  // We find the matching part first (the longest tail of the primer that matches the target), then look
+  // for one of the twelve cut sites in what is left in front of it.
+  var MIN_MATCH = 14, MAX_MATCH = 60;
+
+  function findSite(prefix) {
+    // the cut site nearest the gene end of the primer wins, because that is the one the enzyme uses
+    var best = null, i, e, v, p;
+    for (i = 0; i < D.sheetOrder.length; i++) {
+      e = D.sheetOrder[i]; v = D.enzymes[e];
+      p = prefix.lastIndexOf(v.rec);
+      if (p !== -1 && (!best || p > best.at)) best = { enzyme: e, at: p, rec: v.rec };
+    }
+    return best;
+  }
+
+  function readForward(primer, gene) {
+    var r = { kind: 'forward', raw: primer, len: primer.length }, k, cut = null, startsAt = 0;
+    for (k = Math.min(MAX_MATCH, primer.length); k >= MIN_MATCH; k--) {
+      if (gene.slice(0, k) === primer.slice(primer.length - k)) { cut = k; break; }
+    }
+    if (cut === null) {
+      // maybe it matches further inside the gene, or it is the reverse complement
+      for (k = Math.min(MAX_MATCH, primer.length); k >= MIN_MATCH; k--) {
+        var tail = primer.slice(primer.length - k), at = gene.indexOf(tail);
+        if (at > 0) { cut = k; startsAt = at + 1; break; }
+      }
+    }
+    if (cut === null) { r.match = null; return r; }
+    r.match = cut; r.startsAt = startsAt || 1; r.matchSeq = primer.slice(primer.length - cut);
+    var prefix = primer.slice(0, primer.length - cut), site = findSite(prefix);
+    r.site = site;
+    if (site) { r.clamp = site.at; r.filler = prefix.length - site.at - site.rec.length; }
+    return r;
+  }
+
+  function readReverse(primer, gene) {
+    // the reverse primer's tail matches the reverse complement of the gene's 3' end. Where that end sits
+    // tells us whether the student kept or dropped the gene's own stop codon.
+    var r = { kind: 'reverse', raw: primer, len: primer.length }, L = gene.length, e, k, found = null;
+    for (k = Math.min(MAX_MATCH, primer.length); k >= MIN_MATCH && !found; k--) {
+      for (e = L; e >= L - 60 && e > 0; e--) {
+        if (rc(gene.slice(e - k, e)) === primer.slice(primer.length - k)) { found = { k: k, end: e }; break; }
+      }
+    }
+    if (!found) {
+      // a very common slip: the reverse primer written forwards instead of reverse-complemented
+      for (k = Math.min(MAX_MATCH, primer.length); k >= MIN_MATCH; k--) {
+        for (e = L; e >= L - 60 && e > 0; e--) {
+          if (gene.slice(e - k, e) === primer.slice(primer.length - k)) { r.notRevComp = true; r.match = k; return r; }
+        }
+      }
+      r.match = null; return r;
+    }
+    r.match = found.k; r.geneEnd = found.end; r.matchSeq = primer.slice(primer.length - found.k);
+    r.keepsStop = found.end === L;
+    r.dropsStop = found.end === L - 3;
+    var prefix = primer.slice(0, primer.length - found.k), site = findSite(prefix);
+    r.site = site;
+    if (site) {
+      r.clamp = site.at;
+      var mid = prefix.slice(site.at + site.rec.length);
+      r.fillerRC = mid; r.filler = mid.length; r.fillerTop = rc(mid);
+    }
+    return r;
+  }
+
+  /* ---------- building the finished plasmid ---------- */
+  function cutTop(seq, enzyme, circular) {
+    var v = D.enzymes[enzyme], p = seq.indexOf(v.rec);
+    if (p === -1) return -1;
+    return p + v.ct;
+  }
+
+  function build(design, F, R, prod, pl) {
+    // the PCR product, as the two primers would make it
+    var gene = prod.dna.slice(0, R.geneEnd);
+    var pcr = F.raw.slice(0, F.raw.length - F.match) + gene + rc(R.raw.slice(0, R.raw.length - R.match));
+    // cut the PCR product with the enzymes its primers carry
+    var i5 = pcr.indexOf(D.enzymes[F.site.enzyme].rec);
+    var r3 = rc(D.enzymes[R.site.enzyme].rec), i3 = pcr.lastIndexOf(r3);
+    if (i5 === -1 || i3 === -1 || i3 <= i5) return null;
+    // every one of the twelve sites is a palindrome, so the top strand is always cut ct bases in
+    var insert = pcr.slice(i5 + D.enzymes[F.site.enzyme].ct, i3 + D.enzymes[R.site.enzyme].ct);
+    // open the plasmid
+    var P = pl.dna, p5 = cutTop(P, design.vec5), p3 = cutTop(P, design.vec3);
+    if (p5 < 0 || p3 < 0 || p3 <= p5) return null;
+    var finished = P.slice(0, p5) + insert + P.slice(p3);
+    return { pcr: pcr, insert: insert, finished: finished, dropped: P.length - (p3 - p5) };
+  }
+
+  function readingFrame(finished, pl) {
+    // where the cell starts reading, and what it makes
+    var atg = pl.tag === 'back' ? finished.indexOf('ATGGGT') : finished.indexOf('ATG' + D.gfp.slice(3, 23));
+    if (atg < 0) return null;
+    var prot = translate(finished.slice(atg)), stop = prot.indexOf('*');
+    return { atg: atg, protein: stop < 0 ? prot : prot.slice(0, stop), stopped: stop >= 0 };
+  }
+
+  function digest(seq, enzymes) {
+    var cuts = [], i, e, v, s, p;
+    for (i = 0; i < enzymes.length; i++) {
+      e = enzymes[i]; v = D.enzymes[e]; s = seq + seq.slice(0, v.rec.length - 1); p = s.indexOf(v.rec);
+      while (p !== -1) { if (p < seq.length) cuts.push((p + v.ct) % seq.length); p = s.indexOf(v.rec, p + 1); }
+    }
+    cuts = cuts.filter(function (v, i, a) { return a.indexOf(v) === i; }).sort(function (a, b) { return a - b; });
+    if (!cuts.length) return { bands: [], note: 'uncut' };
+    if (cuts.length === 1) return { bands: [seq.length], note: 'one cut' };
+    var bands = [], j;
+    for (j = 0; j < cuts.length - 1; j++) bands.push(cuts[j + 1] - cuts[j]);
+    bands.push(seq.length - cuts[cuts.length - 1] + cuts[0]);
+    return { bands: bands.sort(function (a, b) { return b - a; }), note: cuts.length + ' cuts' };
+  }
+
+  /* ---------- the eight checks ---------- */
+  function run(design) {
+    var prod = D.products[design.product], pl = D.plasmids[design.plasmid];
+    var out = { design: design, product: prod, plasmid: pl, echo: {}, checks: [], ok: false };
+    if (!prod || !pl) { out.fatal = 'Pick a product and a plasmid first.'; return out; }
+
+    var cf = clean(design.fwd), cr = clean(design.rev);
+    out.echo.fwdBad = cf.bad; out.echo.revBad = cr.bad;
+    if (cf.bad) { out.fatal = 'Your forward primer has a ' + cf.bad.ch + ' at position ' + cf.bad.at + ' of line ' + cf.bad.line + '. A primer can only hold A, C, G and T.'; return out; }
+    if (cr.bad) { out.fatal = 'Your reverse primer has a ' + cr.bad.ch + ' at position ' + cr.bad.at + ' of line ' + cr.bad.line + '. A primer can only hold A, C, G and T.'; return out; }
+    if (cf.seq.length < MIN_MATCH || cr.seq.length < MIN_MATCH) { out.fatal = 'Paste both primers. A primer is at least 20 bases long.'; return out; }
+
+    var F = readForward(cf.seq, prod.dna), R = readReverse(cr.seq, prod.dna);
+    out.fwd = F; out.rev = R;
+
+    var add = function (n, title, pass, msg) { out.checks.push({ n: n, title: title, pass: !!pass, msg: msg || '' }); return !!pass; };
+
+    /* 1. Both primers match this gene. */
+    var c1 = true, m1 = '';
+    if (!F.match) {
+      c1 = false;
+      var other = otherProduct(cf.seq, design.product, 'forward');
+      m1 = other ? 'Your forward primer matches ' + other + ', not ' + prod.name + '.'
+        : 'The end of your forward primer does not match the start of ' + prod.name + '. The last part of the forward primer has to be a copy of the gene, starting at its first base.';
+    } else if (F.startsAt > 1) {
+      c1 = false;
+      m1 = 'Your forward primer starts at base ' + F.startsAt + ' of the gene. It has to start at base 1, so the whole gene gets copied.';
+    } else if (R.notRevComp) {
+      c1 = false;
+      m1 = 'Your reverse primer is written the same way round as the gene. A reverse primer is the matching letters of the other strand, read backwards. Use the right primer Primer3 gave you, not the gene\u2019s own last letters.';
+    } else if (!R.match) {
+      c1 = false;
+      var other2 = otherProduct(cr.seq, design.product, 'reverse');
+      m1 = other2 ? 'Your reverse primer matches ' + other2 + ', not ' + prod.name + '.'
+        : 'The end of your reverse primer does not match the end of ' + prod.name + '. The last part of the reverse primer has to be the reverse complement of the gene\u2019s last bases.';
+    } else {
+      m1 = 'Forward primer: ' + F.len + ' bases, the last ' + F.match + ' match the gene from base 1. Reverse primer: ' + R.len + ' bases, the last ' + R.match + ' match the gene\u2019s other strand, ending at base ' + R.geneEnd + '.';
+    }
+    add(1, 'Both primers match this gene', c1, m1);
+    if (!c1) { out.stoppedAt = 1; return finish(out); }
+
+    /* 2. Each primer has a cut site with 6 spare bases in front of it. */
+    var c2 = true, m2 = '';
+    if (!F.site) { c2 = false; m2 = 'There is no cut site in your forward primer. Thornbury joins DNA by cutting and pasting, so each primer needs one of the twelve cut sites in it.'; }
+    else if (!R.site) { c2 = false; m2 = 'There is no cut site in your reverse primer. Thornbury joins DNA by cutting and pasting, so each primer needs one of the twelve cut sites in it.'; }
+    else if (F.clamp < 6) { c2 = false; m2 = 'Your forward primer has ' + plural(F.clamp, 'spare base') + ' in front of the ' + F.site.enzyme + ' site. Add ' + plural(6 - F.clamp, 'more base') + ', because the enzyme cannot grip a site that sits on the very end of a PCR product.'; }
+    else if (R.clamp < 6) { c2 = false; m2 = 'Your reverse primer has ' + plural(R.clamp, 'spare base') + ' in front of the ' + R.site.enzyme + ' site. Add ' + plural(6 - R.clamp, 'more base') + ', because the enzyme cannot grip a site that sits on the very end of a PCR product.'; }
+    else { m2 = 'Forward primer: clamp ' + F.clamp + ', site ' + F.site.rec + ' = ' + F.site.enzyme + ', filler ' + F.filler + '. Reverse primer: clamp ' + R.clamp + ', site ' + R.site.rec + ' = ' + R.site.enzyme + ', filler ' + R.filler + '.'; }
+    add(2, 'Each primer has a cut site with 6 spare bases in front of it', c2, m2);
+    if (!c2) { out.stoppedAt = 2; return finish(out); }
+
+    out.ins5 = F.site.enzyme; out.ins3 = R.site.enzyme;
+
+    /* 3. Both chosen enzymes cut this plasmid, once each, and the right way round. */
+    var c3 = true, m3 = '', n5 = count(pl.dna, D.enzymes[design.vec5].rec, true), n3 = count(pl.dna, D.enzymes[design.vec3].rec, true);
+    if (design.vec5 === design.vec3) { c3 = false; m3 = 'You chose ' + design.vec5 + ' twice. Two different cuts are needed to open the plasmid and keep the gene one way round.'; }
+    else if (n5 === 0) { c3 = false; m3 = pl.name + ' has no ' + design.vec5 + ' site. An enzyme can only open the plasmid where the plasmid has its site.'; }
+    else if (n3 === 0) { c3 = false; m3 = pl.name + ' has no ' + design.vec3 + ' site. An enzyme can only open the plasmid where the plasmid has its site.'; }
+    else if (n5 > 1) { c3 = false; m3 = design.vec5 + ' cuts ' + pl.name + ' ' + n5 + ' times. An enzyme that opens the plasmid has to cut it exactly once.'; }
+    else if (n3 > 1) { c3 = false; m3 = design.vec3 + ' cuts ' + pl.name + ' ' + n3 + ' times. An enzyme that opens the plasmid has to cut it exactly once.'; }
+    else if (cutTop(pl.dna, design.vec5) >= cutTop(pl.dna, design.vec3)) {
+      c3 = false; m3 = 'In ' + pl.name + ', ' + design.vec5 + ' sits after ' + design.vec3 + '. Swap the two enzymes round, so the first box holds the one the cell reads first.';
+    } else {
+      m3 = design.vec5 + ' cuts ' + pl.name + ' once, at base ' + positions(pl.dna, D.enzymes[design.vec5].rec)[0] + '. ' + design.vec3 + ' cuts it once, at base ' + positions(pl.dna, D.enzymes[design.vec3].rec)[0] + '.';
+    }
+    add(3, 'Both of the enzymes you chose cut this plasmid, once each, and the right way round', c3, m3);
+    if (!c3) { out.stoppedAt = 3; return finish(out); }
+
+    /* 4. Neither enzyme cuts inside the gene. (The enzymes used on the PCR product.) */
+    var c4 = true, m4 = '', inside = [];
+    [F.site.enzyme, R.site.enzyme].forEach(function (e) {
+      var p = positions(prod.dna, D.enzymes[e].rec);
+      if (p.length) inside.push({ e: e, at: p });
+    });
+    if (inside.length) {
+      c4 = false;
+      var w = inside[0];
+      m4 = w.e + ' cuts inside this gene, at base ' + w.at[0] + '. A PCR product cut in the middle cannot go into a plasmid in one piece.';
+    } else {
+      m4 = 'Neither ' + F.site.enzyme + ' nor ' + R.site.enzyme + ' has a site inside ' + prod.name + '.';
+    }
+    add(4, 'Neither primer’s enzyme cuts inside the gene', c4, m4);
+    if (!c4) { out.stoppedAt = 4; return finish(out); }
+
+    /* 5. The two ends match, and they cannot swap. */
+    var c5 = true, m5 = '';
+    if (end(design.vec5) !== end(F.site.enzyme)) {
+      c5 = false;
+      m5 = pl.name + ' opened with ' + design.vec5 + ' leaves ' + endText(design.vec5) + '. Your forward primer carries ' + F.site.enzyme + ', which leaves ' + endText(F.site.enzyme) + '. Two ends only join when they leave the same letters on the same side.';
+    } else if (end(design.vec3) !== end(R.site.enzyme)) {
+      c5 = false;
+      m5 = pl.name + ' opened with ' + design.vec3 + ' leaves ' + endText(design.vec3) + '. Your reverse primer carries ' + R.site.enzyme + ', which leaves ' + endText(R.site.enzyme) + '. Two ends only join when they leave the same letters on the same side.';
+    } else if (end(F.site.enzyme) === end(R.site.enzyme)) {
+      c5 = false;
+      m5 = 'Both ends of your gene are ' + endText(F.site.enzyme) + ', so the gene can go in either way round. Half the clones would be backwards.';
+    } else if (D.enzymes[F.site.enzyme].side === 0 || D.enzymes[R.site.enzyme].side === 0) {
+      c5 = false;
+      m5 = 'A flat end has nothing hanging off it, so it joins anything, including itself. Use an enzyme that leaves letters hanging.';
+    } else {
+      m5 = 'Both joins match: ' + endText(F.site.enzyme) + ' at the front, ' + endText(R.site.enzyme) + ' at the back. The gene can only go in one way round.';
+    }
+    add(5, 'The two ends match, and they cannot swap', c5, m5);
+    if (!c5) { out.stoppedAt = 5; return finish(out); }
+
+    var b = build(design, F, R, prod, pl);
+    if (!b) { out.fatal = 'The bench could not build this plasmid from those boxes. Check the two enzymes and both primers.'; return finish(out); }
+    out.pcrLen = b.pcr.length; out.insertLen = b.insert.length; out.finished = b.finished; out.plasmidLen = b.finished.length;
+
+    var rf = readingFrame(b.finished, pl);
+    out.frame = rf;
+
+    /* 6. The tag is in frame. */
+    var c6 = true, m6 = '';
+    var geneATG = b.finished.indexOf(prod.dna.slice(0, 24), rf ? rf.atg : 0);
+    if (!rf) { c6 = false; m6 = 'The bench cannot find the plasmid\u2019s own start codon any more. Check which plasmid you picked.'; }
+    else {
+      var offGene = geneATG < 0 ? -1 : (geneATG - rf.atg) % 3;
+      if (offGene > 0) {
+        c6 = false;
+        m6 = 'The gene itself is ' + offGene + ' base' + (offGene === 1 ? '' : 's') + ' out of frame. Add ' + plural((3 - offGene) % 3, 'filler base') + ' between the ' + F.site.enzyme + ' site and the gene\u2019s ATG in your forward primer.';
+      } else if (pl.tag === 'back') {
+        var g2 = b.finished.indexOf(D.gfp.slice(3, 27), geneATG < 0 ? 0 : geneATG);
+        var offTag = g2 < 0 ? -1 : (g2 - rf.atg) % 3;
+        if (offTag > 0) {
+          c6 = false;
+          m6 = 'The tag is ' + offTag + ' base' + (offTag === 1 ? '' : 's') + ' out of frame. Add ' + plural((3 - offTag) % 3, 'filler base') + ' after the gene\u2019s last codon in your reverse primer.';
+        } else { m6 = 'The count from the ' + F.site.enzyme + ' site through the gene and into the tag comes out a whole number of codons.'; }
+      } else { m6 = 'The count from the tag through the ' + F.site.enzyme + ' site and into the gene comes out a whole number of codons.'; }
+    }
+    add(6, 'The tag is in frame', c6, m6);
+    if (!c6) { out.stoppedAt = 6; return finish(out); }
+
+    /* 7. One stop codon, in the right place. */
+    var c7 = true, m7 = '';
+    if (pl.tag === 'back') {
+      if (R.keepsStop) { c7 = false; m7 = 'Your reverse primer still copies the gene\u2019s own stop codon. The cell stops reading there, so the tag never gets made and nothing glows.'; }
+      else if (!rf.stopped) { c7 = false; m7 = 'There is no stop codon at all, so the cell keeps reading past the tag into the plasmid.'; }
+      else if (!/HGMDELYK$/.test(rf.protein)) {
+        c7 = false; m7 = 'A stop codon turns up early, after ' + rf.protein.length + ' amino acids, so the protein ends before the tag. Check the filler bases in both primers.';
+      }
+      else if (R.geneEnd < prod.dna.length - 3) { c7 = false; m7 = 'Your reverse primer stops at base ' + R.geneEnd + ' of the gene, which leaves the last ' + plural(prod.dna.length - 3 - R.geneEnd, 'base') + ' of the enzyme out. With the tag at the back, stop at base ' + (prod.dna.length - 3) + ': the gene\u2019s last codon before its stop codon.'; }
+      else { m7 = 'The gene\u2019s own stop codon is gone, and the only stop codon is the tag\u2019s, at the very end.'; }
+    } else {
+      var ownTail = translate(prod.dna).replace(/\*.*$/, '').slice(-8);
+      if (!R.keepsStop) { c7 = false; m7 = 'Your reverse primer leaves the gene\u2019s stop codon out. With the tag at the front, the gene still needs its own stop codon at the end, or the cell reads on into the plasmid.'; }
+      else if (!rf.stopped) { c7 = false; m7 = 'There is no stop codon at all, so the cell keeps reading past the gene into the plasmid.'; }
+      else if (rf.protein.slice(-8) !== ownTail) {
+        c7 = false; m7 = 'A stop codon turns up early, after ' + rf.protein.length + ' amino acids, so the protein ends before the enzyme does. Check the filler bases in your forward primer.';
+      } else { m7 = 'The gene keeps its own stop codon, and nothing stops the cell before it.'; }
+    }
+    add(7, 'One stop codon, in the right place', c7, m7);
+    if (!c7) { out.stoppedAt = 7; return finish(out); }
+
+    /* 8. The glow stays on the finished enzyme. */
+    var c8 = true, m8 = '';
+    if (prod.signal && pl.tag === 'front') {
+      c8 = false;
+      m8 = prod.name + ' starts with the cell\u2019s own address label: the first ' + prod.signal + ' letters of the protein. The cell reads that label, sends the enzyme out, and snips the label off. A tag sitting in front of the label hides it, so the cell never sends the enzyme anywhere.';
+    } else if (prod.signal) {
+      m8 = prod.name + ' carries an address label, ' + prod.signal + ' letters long, and your tag sits behind it. The cell sends the enzyme out with the glow still on it.';
+    } else {
+      m8 = prod.name + ' has no address label, so the glow stays on it with the tag at either end.';
+    }
+    add(8, 'The glow stays on the finished enzyme', c8, m8);
+
+    return finish(out);
+  }
+
+  function otherProduct(primer, skip, kind) {
+    var k, id, g, name = null;
+    for (id in D.products) {
+      if (id === skip) continue;
+      g = D.products[id].dna;
+      for (k = Math.min(MAX_MATCH, primer.length); k >= MIN_MATCH; k--) {
+        var tail = primer.slice(primer.length - k);
+        if (kind === 'forward' ? g.slice(0, k) === tail : rc(g.slice(g.length - k)) === tail || rc(g.slice(g.length - 3 - k, g.length - 3)) === tail) { name = D.products[id].name; break; }
+      }
+      if (name) break;
+    }
+    return name;
+  }
+
+  function finish(out) {
+    out.ok = out.checks.length === 8 && out.checks.every(function (c) { return c.pass; });
+    if (out.finished && out.frame) {
+      var pl = out.plasmid, prot = out.frame.protein, prod = out.product;
+      out.protein = {
+        len: prot.length, head: prot.slice(0, 12), tail: prot.slice(-12),
+        strip: pl.tag === 'back'
+          ? [{ what: 'enzyme', n: Math.max(0, prot.length - 240) }, { what: 'join', n: 2 }, { what: 'glow', n: 238 }]
+          : [{ what: 'glow', n: 238 }, { what: 'join', n: 2 }, { what: 'enzyme', n: Math.max(0, prot.length - 240) }],
+        glows: out.ok, where: pl.tag === 'back' ? 'at the back of the enzyme' : 'at the front of the enzyme',
+        label: prod.signal
+      };
+      var d = digest(out.finished, [out.design.vec5, out.design.vec3]);
+      out.gel = {
+        ladder: [10000, 8000, 6000, 5000, 4000, 3000, 2000, 1500, 1000, 500],
+        uncut: out.plasmidLen, cut: d.bands, note: d.note,
+        enzymes: out.design.vec5 + ' and ' + out.design.vec3,
+        dead: deadJunction(out)
+      };
+      // when the check digest does not give the two bands a student expects, name one enzyme that cuts
+      // the finished plasmid exactly once, so the size can still be confirmed
+      out.confirm = null;
+      if (d.bands.length !== 2) {
+        for (var ci = 0; ci < D.sheetOrder.length; ci++) {
+          var ce = D.sheetOrder[ci];
+          if (count(out.finished, D.enzymes[ce].rec, true) === 1) { out.confirm = { enzyme: ce, band: out.plasmidLen }; break; }
+        }
+      }
+      out.stamp = prod.name + ' \u00b7 plasmid opened with ' + out.design.vec5 + ' and ' + out.design.vec3 +
+        ' \u00b7 primers carry ' + out.ins5 + ' and ' + out.ins3 + ' \u00b7 tag at the ' + pl.tag;
+    }
+    return out;
+  }
+
+  function deadJunction(out) {
+    // a join made by two different enzymes belongs to neither of them, so neither can cut there again
+    var dead = [];
+    if (out.ins5 && out.ins5 !== out.design.vec5) dead.push({ vec: out.design.vec5, ins: out.ins5 });
+    if (out.ins3 && out.ins3 !== out.design.vec3) dead.push({ vec: out.design.vec3, ins: out.ins3 });
+    return dead;
+  }
+
+  G.TB = { run: run, rc: rc, translate: translate, clean: clean, count: count, positions: positions, digest: digest, end: end, endText: endText, readForward: readForward, readReverse: readReverse };
+})(window);
+
+/* Thornbury Construct Bench · the page. One file, no server, no sign-in, no account.
+     CB.init()            -> a fresh state
+     CB.reduce(s, a)      -> the next state. Pure.
+     CB.view(s, opts)     -> the page's HTML. Pure. opts.mode 'video' draws the boxes as text, so the
+                             mission videos render this same view instead of a mock of it.
+     CB.mount(el)         -> the live page (events, localStorage, the #c= share link)
+   Needs data.js (CBD) and model.js (TB).
+
+   Built on what Astra found on the Glucose Alarm (courses/glucose-alarm/V2-CHANGES.md, V3-CHANGES.md):
+   - the page says how it read every box before it judges it
+   - work is saved only when Run the bench is pressed, and the saved record is re-read first, so an older
+     tab cannot write over newer work
+   - a red banner appears when the browser refuses to save
+   - the card uses only the name in the box now: first name or initials, never a full name
+   - one message never carries two numbers for the same thing
+   - there is no limit on runs */
+(function (G) {
+  'use strict';
+  var D = G.CBD, TB = G.TB;
+  var KEY = 'thornbury-construct-bench-v1';
+  var BASE = 'https://diveej.github.io/thornbury-construct-bench/';
+  var PRICE_DATE = D.priceDate;
+  /* The pass code, kept out of a plain Ctrl-F of the page. It is only put back together when both student
+     products have passed all eight checks. staff/reviewer-key.md holds the code; tools/check_code.cjs
+     checks a pasted one against CODE_SHA. */
+  var CODE_X = [0x72, 0x83, 0x55, 0x00, 0x1d, 0x50, 0xeb, 0xc9, 0xbe, 0x1d, 0x05, 0xc8];
+  var CODE_K = [0x26, 0xc1, 0x78, 0x47, 0x51, 0x1f, 0xbc, 0xe4, 0x8a, 0x56, 0x37, 0xf1];
+  var CODE_SHA = 'e05a3a741803a116c3b882c884d7b9b6c41ebc0ba31d70d88fff0181b5edc6ba';  // staff/reviewer-key.md
+  function passCode() { var s = '', i; for (i = 0; i < CODE_X.length; i++) s += String.fromCharCode(CODE_X[i] ^ CODE_K[i]); return s; }
+
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var nf = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
+
+  /* ---------- state ---------- */
+  function blank() { return { plasmid: 'GC1', vec5: 'SalI', vec3: 'KpnI', fwd: '', rev: '' }; }
+  function init() {
+    return {
+      v: 1, tab: 'design', product: 'TB-7',
+      designs: { 'TB-7': blank(), 'TB-40': blank(), 'TB-11': blank() },
+      runs: {},                 // product -> the last saved run's design
+      name: '', copied: '', saveFailed: false, shared: false, readOnly: false, msg: '', msgKind: 'info',
+      dirty: false,             // a box has changed since the last save (Astra V1 #4)
+      compact: false            // the one-screenshot card (Astra V1 #16)
+    };
+  }
+
+  function reduce(s, a) {
+    var n = JSON.parse(JSON.stringify(s)), d = n.designs[n.product];
+    switch (a.k) {
+      case 'tab': n.tab = a.v; n.copied = ''; break;
+      case 'product': n.product = a.v; n.msg = ''; break;
+      case 'set': d[a.f] = a.v; n.dirty = true; break;
+      case 'run': n.runs[n.product] = JSON.parse(JSON.stringify(d)); n.msg = ''; n.tab = 'design'; n.dirty = false; break;
+      case 'name': n.name = a.v; n.dirty = true; break;
+      case 'saved': n.dirty = false; break;
+      case 'copied': n.copied = a.v; break;
+      case 'saveFailed': n.saveFailed = !!a.v; break;
+      case 'share': n.shared = true; n.tab = 'record'; break;
+      case 'msg': n.msg = a.v; n.msgKind = a.kind || 'info'; break;
+      case 'compact': n.compact = !n.compact; break;
+      case 'clear': n.designs[n.product] = blank(); delete n.runs[n.product]; n.dirty = false; break;
+    }
+    return n;
+  }
+
+  /* ---------- what the bench knows right now ---------- */
+  function resultFor(s, id) {
+    var d = s.runs[id]; if (!d) return null;
+    return TB.run({ product: id, plasmid: d.plasmid, vec5: d.vec5, vec3: d.vec3, fwd: d.fwd, rev: d.rev });
+  }
+  function bothPass(s) {
+    var a = resultFor(s, 'TB-40'), b = resultFor(s, 'TB-11');
+    return !!(a && a.ok && b && b.ok);
+  }
+  function displayName(s) {
+    var t = String(s.name || '').trim();
+    if (t.length < 2 || !/[\p{L}\p{N}]/u.test(t)) return '';
+    return t.slice(0, 28);
+  }
+
+  /* ---------- small pieces of view ---------- */
+  function sel(id, label, value, opts, ro, k) {
+    var h = '<div class="cb-field"><label for="' + id + '">' + esc(label) + '</label>';
+    if (ro) return h + '<div class="cb-seq" style="max-height:none">' + esc((opts.filter(function (o) { return o[0] === value; })[0] || ['', value])[1]) + '</div></div>';
+    h += '<select id="' + id + '" data-k="' + (k || 'set') + '" data-f="' + id.replace('cb-', '') + '">';
+    opts.forEach(function (o) { h += '<option value="' + esc(o[0]) + '"' + (o[0] === value ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; });
+    return h + '</select></div>';
+  }
+  function dot(state, n) { return '<span class="cb-dot ' + state + '" aria-hidden="true">' + (state === 'y' ? '\u2713' : state === 'n' ? '\u2715' : n) + '</span>'; }
+
+  /* Astra V1 #4: the student has to be able to see, at a glance and on every tab, whether what they typed
+     is on this computer yet. `dirty` goes true the moment a box changes and false the moment it is saved. */
+  function saveChip(s) {
+    if (s.readOnly) return '';
+    if (s.saveFailed) return '<span class="cb-save cb-savebad" id="cb-savechip">Not saved \u2014 this browser will not let the bench save</span>';
+    return '<span class="cb-save' + (s.dirty ? ' cb-savedirty' : '') + '" id="cb-savechip">' +
+      (s.dirty ? 'Unsaved changes' : 'Saved on this computer') + '</span>';
+  }
+  /* The same warning, word for word, on whichever tab the student is looking at (Astra V1 #4: it showed on
+     My record and vanished on Design). */
+  function storageBanner(s) {
+    if (!s.saveFailed || s.readOnly) return '';
+    return '<div class="cb-ban bad">This browser will not let the bench save your work. It is still on this page, ' +
+      'but it will be gone if you reload or close the tab. Write your two primers down somewhere before you leave.</div>';
+  }
+
+  function checksView(r) {
+    var h = '<ul class="cb-checks">', i, TITLES = [
+      'Both primers match this gene',
+      'Each primer has a cut site with 6 spare bases in front of it',
+      'Both of the enzymes you chose cut this plasmid, once each, and the right way round',
+      'Neither primer’s enzyme cuts inside the gene',
+      'The two ends match, and they cannot swap',
+      'The tag is in frame',
+      'One stop codon, in the right place',
+      'The glow stays on the finished enzyme'
+    ];
+    for (i = 0; i < 8; i++) {
+      var c = r.checks[i];
+      var st = !c ? 'w' : (c.pass ? 'y' : 'n');
+      h += '<li class="cb-check ' + st + '">' + dot(st, i + 1) +
+        '<div><div class="cb-ctitle">' + (i + 1) + '. ' + esc(c ? c.title : TITLES[i]) + '</div>' +
+        '<div class="cb-cmsg">' + esc(c ? c.msg : 'Not reached yet \u2014 fix the check above first.') + '</div></div></li>';
+    }
+    return h + '</ul>';
+  }
+
+  function cardGel(r) {
+    var g = r.gel, top = Math.log10(12000), bot = Math.log10(300);
+    var y = function (bp) { return (6 + 88 * (top - Math.log10(bp)) / (top - bot)).toFixed(1); };
+    var lane = function (name, bands, cls, side, label) {
+      var h = '<div class="cb-lane"><div class="cb-lanename">' + esc(name) + '</div>';
+      bands.forEach(function (bp) {
+        h += '<div class="cb-band ' + cls + ' ' + side + '" style="top:' + y(bp) + '%">' +
+          (label === false ? '' : '<span>' + nf(bp) + '</span>') + '</div>';
+      });
+      return h + '</div>';
+    };
+    // on this small gel the uncut lane's number would print underneath the next lane, and the
+    // same number is already written in words beside the gel, so that one band goes unlabelled.
+    // the ladder is thinned too: ten rungs in 170 px print on top of each other.
+    var rungs = g.ladder.filter(function (bp) { return [10000, 5000, 3000, 1500, 500].indexOf(bp) >= 0; });
+    return '<div class="cb-gel cb-gelsm">' + lane('ladder', rungs.length ? rungs : g.ladder, 'l', '') +
+      lane('uncut', [g.uncut], '', 'r', false) +
+      lane('cut', g.cut, '', 'r') + '</div>';
+  }
+
+  function gelView(r) {
+    var g = r.gel, top = Math.log10(12000), bot = Math.log10(300);
+    var y = function (bp) { return (6 + 88 * (top - Math.log10(bp)) / (top - bot)).toFixed(1); };
+    var lane = function (name, bands, cls, side) {
+      var h = '<div class="cb-lane"><div class="cb-lanename">' + esc(name) + '</div>';
+      bands.forEach(function (bp) {
+        h += '<div class="cb-band ' + cls + ' ' + side + '" style="top:' + y(bp) + '%"><span>' + nf(bp) + '</span></div>';
+      });
+      return h + '</div>';
+    };
+    var h = '<div class="cb-gel">' + lane('1 kb ladder', g.ladder, 'l', '') +
+      lane('uncut', [g.uncut], '', 'r') +
+      lane('cut with ' + g.enzymes, g.cut, '', 'r') + '</div>';
+    h += '<p class="cb-note" style="margin-top:30px">DNA pieces are pushed through jelly, and the small ones travel furthest, so how far a band moved tells you how long that piece is. The ladder lane holds pieces of lengths you already know, to measure the others against. A circle does not travel at its true length, so the uncut lane is only there to show the DNA is in one piece.</p>';
+    if (g.cut.length === 2) {
+      h += '<p class="cb-note">Cutting your finished plasmid with ' + esc(g.enzymes) + ' gives two pieces: ' + nf(g.cut[0]) + ' bp and ' + nf(g.cut[1]) + ' bp.</p>';
+    } else if (g.cut.length === 0) {
+      h += '<p class="cb-note">Neither ' + esc(g.enzymes.replace(' and ', ' nor ')) + ' can cut your finished plasmid any more, so the cut lane is empty.</p>';
+    } else if (g.cut.length === 1) {
+      h += '<p class="cb-note">Your finished plasmid is cut in one place, so it opens into one piece ' + nf(g.cut[0]) + ' bp long.</p>';
+    } else {
+      h += '<p class="cb-note">Your finished plasmid is cut in ' + g.cut.length + ' places, so it comes apart into ' + g.cut.length + ' pieces.</p>';
+    }
+    if (g.dead.length) {
+      g.dead.forEach(function (x) {
+        h += '<p class="cb-note">The join you made with ' + esc(x.vec) + ' and ' + esc(x.ins) + ' is a dead end: the six letters it leaves behind are neither enzyme\u2019s site, so neither one can cut there again.</p>';
+      });
+    }
+    if (r.confirm) {
+      h += '<p class="cb-note">To confirm the size anyway, cut with ' + esc(r.confirm.enzyme) + ' on its own. It cuts your finished plasmid in exactly one place, so you get one band at ' + nf(r.confirm.band) + ' bp.</p>';
+    }
+    return h;
+  }
+
+  function resultView(r) {
+    if (r.fatal) return '<div class="cb-ban bad">' + esc(r.fatal) + '</div>';
+    var h = '';
+    h += '<div class="cb-ban ' + (r.ok ? 'good' : 'bad') + '">' + (r.ok
+      ? 'All eight checks are green. ' + esc(r.stamp)
+      : 'Check ' + r.checks.filter(function (c) { return !c.pass; })[0].n + ' did not pass. Everything below it still has to be checked.') + '</div>';
+    h += '<div class="cb-echo"><b>How the bench read your boxes.</b><br>' +
+      esc(r.checks[0] ? r.checks[0].msg : '') + '<br>' + esc(r.checks[1] ? r.checks[1].msg : '') + '</div>';
+    h += checksView(r);
+    if (!r.finished) return h;
+    h += '<h3>Your finished plasmid</h3>';
+    h += '<div class="cb-grid"><div class="cb-cell"><div class="cb-big">' + nf(r.plasmidLen) + ' bp</div>' +
+      '<p class="cb-note">The PCR product was ' + nf(r.pcrLen) + ' bp. After both cuts, the piece that went in was ' + nf(r.insertLen) + ' bp.</p>' +
+      '<button class="cb-btn2" data-k="copyseq">Copy the whole sequence</button></div>';
+    h += '<div class="cb-cell"><div class="cb-big">' + nf(r.protein.len) + ' amino acids</div>' +
+      '<div class="cb-strip">' + r.protein.strip.filter(function (p) { return p.n > 0; }).map(function (p) {
+        return '<span class="' + p.what + '" style="flex:' + p.n + ' 1 0">' + (p.n > 60 ? esc(p.what === 'enzyme' ? 'the enzyme' : p.what === 'glow' ? 'the glow' : '') : '') + '</span>';
+      }).join('') + '</div>' +
+      '<p class="cb-note">Starts ' + esc(r.protein.head) + '\u2026 and ends \u2026' + esc(r.protein.tail) + '</p>' +
+      '<p class="cb-note">' + (r.ok ? 'It glows, ' + esc(r.protein.where) + '.' : 'It does not glow yet.') + '</p></div></div>';
+    h += '<h3>The check digest</h3>' + gelView(r);
+    h += '<h3>Route stamp</h3><p class="cb-note" style="color:var(--ink)">' + esc(r.stamp) + '</p>';
+    return h;
+  }
+
+  /* ---------- the five boxes ---------- */
+  function designView(s, ro) {
+    var d = s.designs[s.product], prod = D.products[s.product];
+    var h = '<div class="cb-panel"><h2>The Design form</h2>' +
+      '<p class="cb-note">Six boxes: which product, which plasmid, the two enzymes that open the plasmid, and your two primers. ' +
+      'The bench works out the enzymes used on the copied gene from the two primers themselves, the way a lab does.</p>';
+    h += '<div class="cb-row">';
+    h += sel('cb-product', 'Which product', s.product, Object.keys(D.products).map(function (k) {
+      return [k, D.products[k].name + (D.products[k].practice ? ' (practice)' : '')];
+    }), ro, 'product');
+    h += sel('cb-plasmid', 'Which plasmid', d.plasmid, Object.keys(D.plasmids).map(function (k) {
+      return [k, D.plasmids[k].name + ' \u2014 tag at the ' + D.plasmids[k].tag];
+    }), ro);
+    h += '</div><div class="cb-row">';
+    h += sel('cb-vec5', 'First enzyme that opens the plasmid', d.vec5, D.sheetOrder.map(function (e) { return [e, e]; }), ro);
+    h += sel('cb-vec3', 'Second enzyme that opens the plasmid', d.vec3, D.sheetOrder.map(function (e) { return [e, e]; }), ro);
+    h += '</div><div class="cb-row">';
+    h += '<div class="cb-field cb-wide"><label for="cb-fwd">Forward primer, 5\u2032 to 3\u2032</label>' +
+      (ro ? '<div class="cb-seq">' + esc(d.fwd) + '</div>'
+        : '<textarea id="cb-fwd" data-k="set" data-f="fwd" spellcheck="false" placeholder="paste the forward primer">' + esc(d.fwd) + '</textarea>') + '</div>';
+    h += '</div><div class="cb-row">';
+    h += '<div class="cb-field cb-wide"><label for="cb-rev">Reverse primer, 5\u2032 to 3\u2032</label>' +
+      (ro ? '<div class="cb-seq">' + esc(d.rev) + '</div>'
+        : '<textarea id="cb-rev" data-k="set" data-f="rev" spellcheck="false" placeholder="paste the reverse primer">' + esc(d.rev) + '</textarea>') + '</div>';
+    h += '</div>';
+    if (!ro) h += '<div class="cb-acts"><button class="cb-btn" data-k="run">Run the bench</button>' +
+      '<button class="cb-btn2" data-k="clear">Clear these boxes</button>' +
+      saveChip(s) +
+      '<span class="cb-note" style="margin:0">Run it as many times as you like. Nothing is ordered and nothing is made.</span></div>';
+    h += '</div>';
+    if (s.msg) h += '<div class="cb-ban info">' + esc(s.msg) + '</div>';
+    var r = resultFor(s, s.product);
+    if (r) h += '<div class="cb-panel"><h2>What the bench found for ' + esc(prod.name) + '</h2>' + resultView(r) + '</div>';
+    else h += '<div class="cb-panel"><h2>The eight checks</h2><p class="cb-note">These are not a secret. Passing them is the work. Fill the Design form in and press Run the bench.</p>' + checksView({ checks: [] }) + '</div>';
+    return h;
+  }
+
+  /* ---------- the other tabs ---------- */
+  function seqView(s) {
+    var h = '<div class="cb-panel"><h2>Thornbury\u2019s sequences</h2>' +
+      '<p class="cb-note">Paste these straight into NEBcutter or Primer3web. Nothing is downloaded, and no account is needed anywhere.</p>';
+    var list = [
+      ['TB-7', D.products['TB-7'].name + ' \u2014 ' + D.products['TB-7'].job, D.products['TB-7'].dna, D.products['TB-7'].acc],
+      ['TB-40', D.products['TB-40'].name + ' \u2014 ' + D.products['TB-40'].job, D.products['TB-40'].dna, D.products['TB-40'].acc],
+      ['TB-11', D.products['TB-11'].name + ' \u2014 ' + D.products['TB-11'].job, D.products['TB-11'].dna, D.products['TB-11'].acc],
+      ['GC1', D.plasmids['GC1'].name + ' \u2014 the plasmid with the tag at the back', D.plasmids['GC1'].dna, 'built on pUC19, M77789.2'],
+      ['GN1', D.plasmids['GN1'].name + ' \u2014 the plasmid with the tag at the front', D.plasmids['GN1'].dna, 'built on pUC19, M77789.2'],
+      ['GFP', 'The glowing tag on its own \u2014 green fluorescent protein, from a jellyfish', D.gfp, 'M62653.1, bases 26 to 742']
+    ];
+    list.forEach(function (x) {
+      var aa = D.products[x[0]] ? ' \u00b7 ' + nf(TB.translate(x[2]).replace(/\*.*$/, '').length) + ' amino acids' : '';
+      h += '<h3>' + esc(x[1]) + '</h3><p class="cb-note">' + nf(x[2].length) + ' bases' + aa + ' \u00b7 ' + esc(x[3]) +
+        ' <button class="cb-btn2" data-k="copy" data-v="' + x[0] + '">' + (s.copied === x[0] ? 'Copied' : 'Copy') + '</button></p>' +
+        '<div class="cb-seq">' + x[2].replace(/(.{60})/g, '$1\n') + '</div>';
+      if (D.products[x[0]]) {
+        h += '<p class="cb-note">The first 30 letters of the protein this gene makes: <span class="cb-win"><i class="a">' +
+          esc(TB.translate(x[2]).replace(/\*.*$/, '').slice(0, 30)) + '</i></span></p>';
+      }
+    });
+    return h + '</div>';
+  }
+
+  function windowView() {
+    var h = '<div class="cb-panel"><h2>The cloning window, base by base</h2>' +
+      '<p class="cb-note">Both plasmids carry the same four cut sites in the same order. The one- and two-base gaps between them put each site in a different place in the count of three, which is why the filler is different for every route.</p>';
+    ['GC1', 'GN1'].forEach(function (k) {
+      var pl = D.plasmids[k], i = pl.dna.indexOf(D.window);
+      h += '<h3>' + esc(pl.name) + ' \u2014 tag at the ' + pl.tag + ', ' + nf(pl.dna.length) + ' bp</h3>';
+      var parts = [['GTCGAC', 'SalI'], ['GG', ''], ['TCTAGA', 'XbaI'], ['G', ''], ['GGTACC', 'KpnI'], ['GG', ''], ['GAATTC', 'EcoRI']];
+      var line = '';
+      parts.forEach(function (p) { line += p[1] ? '<i class="s" title="' + p[1] + '">' + p[0] + '</i> ' : '<i>' + p[0] + '</i> '; });
+      line += '<br>' + parts.map(function (p) { return p[1] || ''; }).filter(Boolean).join(' \u00b7 ');
+      h += '<div class="cb-win">' + line + '</div>';
+      h += '<p class="cb-note">SalI at base ' + nf(i + 1) + ', XbaI at ' + nf(i + 9) + ', KpnI at ' + nf(i + 16) + ', EcoRI at ' + nf(i + 24) + '.</p>';
+      if (pl.tag === 'back') {
+        h += '<p class="cb-note">After the window come four more bases, <span class="cb-win"><i class="c">GGTG</i></span>, and then the tag\u2019s second codon, <span class="cb-win"><i class="a">AGT</i></span>. From the plasmid\u2019s own start codon to the tag\u2019s second codon is 39 bases, which divides by three, so an empty pTB-GC1 reads straight through into the tag.</p>';
+      } else {
+        h += '<p class="cb-note">The tag sits in front of the window and ends at <span class="cb-win"><i class="a">GGTGGA</i></span>, six bases before SalI. From the plasmid\u2019s own start codon to the start of the window is 720 bases, which divides by three.</p>';
+      }
+    });
+    return h + '</div>';
+  }
+
+  function sheetView() {
+    var h = '<div class="cb-panel"><h2>Thornbury\u2019s freezer sheet</h2>' +
+      '<p class="cb-note">Twelve enzymes, with New England Biolabs\u2019 United States list price for the pack Thornbury buys, read on ' + esc(PRICE_DATE) + '. A price is for that pack size, so compare the dollars and the units together.</p>' +
+      '<table class="cb-table"><thead><tr><th>Tube</th><th>Cut site</th><th>Cuts like this</th><th>Sticky end</th><th>Pack</th><th>Price</th></tr></thead><tbody>';
+    D.sheetOrder.forEach(function (k) {
+      var v = D.enzymes[k];
+      var cut = v.side === 0 ? v.rec.slice(0, v.ct) + '\u2502' + v.rec.slice(v.ct)
+        : v.rec.slice(0, Math.min(v.ct, v.cb)) + '\u2502' + v.rec.slice(Math.min(v.ct, v.cb), Math.max(v.ct, v.cb)) + '\u2502' + v.rec.slice(Math.max(v.ct, v.cb));
+      h += '<tr><td class="cb-name">' + esc(v.tube) + '</td><td class="cb-m">' + esc(v.rec) + '</td><td class="cb-m">' + esc(cut) + '</td><td class="cb-m">' +
+        (v.side === 0 ? 'flat' : v.side + '\u2032 ' + v.letters) + '</td><td>' + esc(v.pack) + '</td><td>$' + v.price.toFixed(2) + '</td></tr>';
+    });
+    h += '</tbody></table>';
+    h += '<p class="cb-note">NEBcutter\u2019s Enzyme List calls each tube by its plain name, without the HF. EcoRI-HF and EcoRI find the same six letters and cut in the same place, so look up EcoRI.</p>';
+    h += '<p class="cb-note">The sticky-end column says how many letters hang off a cut, and which strand they hang from. Two ends only join when they leave the same letters on the same side.</p>';
+    return h + '</div>';
+  }
+
+  function recordView(s) {
+    var a = resultFor(s, 'TB-40'), b = resultFor(s, 'TB-11'), nm = displayName(s), pass = bothPass(s);
+    var cmp = !!s.compact;
+    var h = '';
+    // a shared card is read-only, so it shows no boxes at all: the scripts promise exactly that
+    if (!s.readOnly) h += '<div class="cb-panel"><h2>Your name on the card</h2>' +
+      '<div class="cb-row"><div class="cb-field"><label for="cb-name">First name or initials</label>' +
+      '<input id="cb-name" type="text" data-k="name" maxlength="28" value="' + esc(s.name) + '" placeholder="Maya R"></div></div>' +
+      '<p class="cb-note">First name or initials on the card \u2014 never your full name. Your full name goes in Submit Work ' +
+      'and in the picture\u2019s file name, so your teacher can tell whose card it is.</p>' + saveChip(s) + '</div>';
+    h += '<div class="cb-panel"><div class="cb-card' + (cmp ? ' cb-cardsm' : '') + '"><h2>Thornbury Biologics \u00b7 Construct record</h2>' +
+      '<p class="cb-who">' + esc(nm || '\u2014') + '</p>' +
+      // one line a parent can read: what this card is, with no enzyme names in it
+      '<p class="cb-what">Two designs that make Thornbury\u2019s enzymes glow green, so the team can watch where the protein goes and find the leak.</p>';
+    // the payoff as a picture: Ines's line, lit, with the leak found
+    if (pass && !cmp) {
+      h += '<div class="cb-line"><div class="cb-lk">What this is for</div>' +
+        '<div class="cb-pipe">' +
+          '<span class="cb-tank"></span>' +
+          '<span class="cb-run cb-lit"></span>' +
+          '<span class="cb-valve"><i></i></span>' +
+          '<span class="cb-run cb-dark"></span>' +
+          '<span class="cb-bottle"></span>' +
+        '</div>' +
+        '<div class="cb-pipel"><span>the tank</span><span>the leaking pump</span><span>the bottle</span></div>' +
+        '<p class="cb-note">Blue light on, protein glowing green all the way to the pump, and nothing after it. ' +
+        'That is how Ines found the leaking seal on that pump in forty minutes, after seven months of guessing.</p></div>';
+    }
+    [['TB-40', a], ['TB-11', b]].forEach(function (x) {
+      var r = x[1];
+      h += '<div class="cb-slot"><div class="k">' + esc(D.products[x[0]].name) + '</div>';
+      // the protein with the glow on it is the hero of this card: big, green, and first.
+      // the route line is its caption, and the pass code sits small at the bottom.
+      if (r && r.ok && r.protein && r.gel) {
+        // the route, in plain words and big, is the first thing anyone reads on the card
+        h += '<div class="cb-route">' + esc(r.stamp) + '</div>';
+        // Astra V1 #16: the compact card keeps the status in words, because a screenshot has to prove 8 of 8.
+        h += '<div class="cb-eight">8 of 8 checks green</div>';
+        h += '<div class="cb-hero"><div class="cb-strip cb-stripbig">' + r.protein.strip.filter(function (q) { return q.n > 0; }).map(function (q) {
+          return '<span class="' + q.what + '" style="flex:' + q.n + ' 1 0">' + (q.n > 60 ? esc(q.what === 'enzyme' ? 'the enzyme' : q.what === 'glow' ? 'the glow' : '') : '') + '</span>';
+        }).join('') + '</div>' +
+          (cmp ? '' : '<p class="cb-herocap">That green block on the end is what Ines shines her light at.</p>') + '</div>';
+        if (!cmp) h += '<div class="cb-proof">' +
+          '<div class="cb-proofa"><p class="cb-note">' + nf(r.plasmidLen) + ' letters all the way round \u00b7 ' +
+            nf(r.protein.len) + ' amino acids</p></div>' +
+          '<div class="cb-proofb">' + cardGel(r) + '<p class="cb-gelcap">The two pieces this design should break into \u2014 and it did.</p></div></div>';
+      } else {
+        h += '<div class="v">' + (!r ? 'not run yet' : '\u2715 check ' + (r.checks.filter(function (c) { return !c.pass; })[0] || { n: '?' }).n + ' still to fix') + '</div>';
+        if (!cmp) {
+          h += '<div class="cb-hero cb-heroempty"><div class="cb-strip cb-stripbig cb-stripempty"></div>' +
+            '<p class="cb-herocap">The protein, with the glow on it, is drawn here once all eight checks are green.</p></div>';
+          h += '<div class="cb-proof"><div class="cb-proofa"><p class="cb-note">Letters all the way round \u00b7 amino acids \u00b7 checks</p></div>' +
+            '<div class="cb-proofb"><p class="cb-note">Your check digest gel is drawn here too.</p></div></div>';
+        }
+      }
+      if (x[0] === 'TB-11' && r && r.ok && !cmp) {
+        h += '<p class="cb-note cb-brag">An outside lab sent this one back, saying it could not be done with the enzymes Thornbury owns. This design does it.</p>';
+      }
+      h += '</div>';
+    });
+    h += '<div class="cb-slot cb-seal"><div class="k">Thornbury sign-off</div>' +
+      (pass ? '<div class="cb-code">' + esc(passCode()) + '</div>' : '<div class="v">shows when both products pass all eight checks</div>') + '</div>';
+    h += '</div>';
+    if (!s.readOnly) {
+      h += '<div class="cb-acts"><button class="cb-btn" data-k="shareit">Share my construct</button>' +
+        '<button class="cb-btn2" data-k="compact">' + (cmp ? 'Show the whole card again' : 'Make it fit one screenshot') + '</button>' +
+        '<button class="cb-btn2" data-k="shot">What to screenshot</button></div>';
+      if (cmp) h += '<p class="cb-note">This is the short card: your name, both products, the route for each one, ' +
+        'the glow, and the pass code. It fits in one picture on a laptop or a phone. The whole card, with the gel ' +
+        'and the picture of Ines\u2019s line, is still on your share link.</p>';
+    }
+    if (s.msg) h += '<div class="cb-ban ' + (s.msgKind || 'info') + '" style="margin-top:14px">' + esc(s.msg) + '</div>';
+    h += '</div>';
+    return h;
+  }
+
+  /* ---------- the whole page ---------- */
+  function view(s, opts) {
+    opts = opts || {};
+    var ro = !!s.readOnly || opts.mode === 'video';
+    var TABS = [['design', 'Design'], ['seq', 'Sequences'], ['win', 'Plasmid windows'], ['sheet', 'Freezer sheet'], ['record', 'My record']];
+    var h = '<div class="cb-wrap"><div class="cb-top"><div><div class="cb-mark">Thornbury Biologics</div>' +
+      '<h1 class="cb-h1">Construct Bench</h1></div></div>' +
+      // Astra V1 #13: this is the first sentence a brand-new student reads, so it uses no word the videos
+      // have not said yet. "PCR" and "primer" are introduced in Mission 3, not here.
+      '<p class="cb-sub">Welcome. Thornbury\u2019s three enzymes and two plasmids are all on this page, ' +
+      'written out letter by letter. In Mission 1 you only need the Sequences tab and the Plasmid windows tab. ' +
+      'Later on you fill in the Design form, press Run the bench, and it checks your design eight ways and ' +
+      'tells you exactly what to change. Nothing here is ordered and nothing is made.</p>';
+    if (s.readOnly) {
+      // Astra V1 #2: a shared link whose products are not finished must not look like a finished card.
+      h += bothPass(s)
+        ? '<div class="cb-ban good">You are looking at a finished, shared construct record: both products have passed all eight checks. Nothing on this page can be changed.</div>'
+        : '<div class="cb-ban bad">DRAFT \u2014 this shared record is not finished. At least one product has not passed all eight checks, so there is no pass code on it. Nothing on this page can be changed.</div>';
+    }
+    h += storageBanner(s);
+    h += '<div class="cb-tabs">';
+    TABS.forEach(function (t) {
+      h += '<button class="cb-tab" data-k="tab" data-v="' + t[0] + '" aria-current="' + (s.tab === t[0] ? 'true' : 'false') + '">' + esc(t[1]) + '</button>';
+    });
+    h += '</div>';
+    if (s.tab === 'design') h += designView(s, ro);
+    else if (s.tab === 'seq') h += seqView(s);
+    else if (s.tab === 'win') h += windowView();
+    else if (s.tab === 'sheet') h += sheetView();
+    else h += recordView(s);
+    h += '<div class="cb-foot">DNA sequences from GenBank at the National Center for Biotechnology Information: ' +
+      'the protease OP610065.1, the chitinase OP948079.1, the catalase M80796.1 (Bol and Yasbin, <i>Gene</i> 109:31\u201337, 1991), ' +
+      'the green fluorescent protein M62653.1 (Prasher et al., <i>Gene</i> 111:229\u2013233, 1992) and the pUC19 backbone M77789.2 ' +
+      '(Yanisch-Perron et al., <i>Gene</i> 33:103\u2013119, 1985). Cut sites and cut positions from NEBcutter 3.0\u2019s enzyme table. ' +
+      'Prices are New England Biolabs\u2019 United States list prices, read on ' + esc(PRICE_DATE) + '.<br>' +
+      'This is engineering practice, not medical advice. Nothing here is ordered or made: the whole job is a design on screen, and no living thing is involved.</div>';
+    return h + '</div>';
+  }
+
+  /* ---------- the live page ---------- */
+  function mount(el) {
+    var s = init(), saveBroken = false;
+
+    function load() {
+      try {
+        var raw = localStorage.getItem(KEY); if (!raw) return null;
+        var o = JSON.parse(raw); return (o && o.v === 1) ? o : null;
+      } catch (e) { return null; }
+    }
+    function save() {
+      // re-read first, so a tab left open yesterday cannot write over newer work
+      try {
+        var disk = load();
+        if (disk && disk.at && (!s.at || disk.at > s.at)) {
+          Object.keys(disk.runs || {}).forEach(function (k) { if (!s.runs[k]) s.runs[k] = disk.runs[k]; });
+        }
+        s.at = Date.now();
+        localStorage.setItem(KEY, JSON.stringify({ v: 1, at: s.at, designs: s.designs, runs: s.runs, name: s.name }));
+        saveBroken = false;
+      } catch (e) { saveBroken = true; }
+      s.saveFailed = saveBroken;
+      if (!saveBroken) s.dirty = false;
+    }
+
+    function fromLink() {
+      var m = (location.hash || '').match(/[#&]c=([A-Za-z0-9+/=_-]+)/);
+      if (!m) return null;
+      try {
+        var j = JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')))));
+        return (j && j.v === 1) ? j : null;
+      } catch (e) { return null; }
+    }
+    function toLink() {
+      var j = { v: 1, name: s.name, runs: { 'TB-40': s.runs['TB-40'] || null, 'TB-11': s.runs['TB-11'] || null } };
+      return BASE + '#c=' + btoa(unescape(encodeURIComponent(JSON.stringify(j)))).replace(/\+/g, '-').replace(/\//g, '_');
+    }
+
+    var shared = fromLink();
+    if (shared) {
+      s.readOnly = true; s.tab = 'record'; s.name = shared.name || '';
+      Object.keys(shared.runs || {}).forEach(function (k) { if (shared.runs[k]) { s.runs[k] = shared.runs[k]; s.designs[k] = shared.runs[k]; } });
+    } else {
+      var disk = load();
+      if (disk) { s.designs = disk.designs || s.designs; s.runs = disk.runs || {}; s.name = disk.name || ''; s.at = disk.at; }
+      try { localStorage.setItem(KEY + '-probe', '1'); localStorage.removeItem(KEY + '-probe'); } catch (e) { saveBroken = true; s.saveFailed = true; }
+    }
+
+    function draw() {
+      var focus = document.activeElement, id = focus && focus.id, pos = focus && focus.selectionStart;
+      el.innerHTML = view(s, {});
+      if (id) { var again = document.getElementById(id); if (again) { again.focus(); try { again.selectionStart = again.selectionEnd = pos; } catch (e) { } } }
+    }
+
+    function act(a) { s = reduce(s, a); }
+
+    /* These three update one piece of the page in place. None of them rebuilds the DOM, so none of them can
+       take away the box or the button the student is on their way to (Astra V1 #1). */
+    function chip() {
+      var e = document.getElementById('cb-savechip'); if (!e) return;
+      e.className = s.saveFailed ? 'cb-save cb-savebad' : ('cb-save' + (s.dirty ? ' cb-savedirty' : ''));
+      e.textContent = s.saveFailed ? 'Not saved \u2014 this browser will not let the bench save'
+        : (s.dirty ? 'Unsaved changes' : 'Saved on this computer');
+    }
+    function liveName() {
+      var e = el.querySelector('.cb-who'); if (e) e.textContent = displayName(s) || '\u2014';
+    }
+    /* Astra V1 #4: typing is written to this computer about a second after the student stops, so a reload
+       brings the boxes back instead of emptying them. Run the bench still saves at once. */
+    var pend = null;
+    function touch() {
+      chip();
+      if (pend) clearTimeout(pend);
+      pend = setTimeout(function () { pend = null; save(); chip(); }, 1100);
+    }
+
+    el.addEventListener('click', function (ev) {
+      var t = ev.target.closest('[data-k]'); if (!t) return;
+      var k = t.getAttribute('data-k');
+      if (k === 'tab') { act({ k: 'tab', v: t.getAttribute('data-v') }); draw(); }
+      else if (k === 'run') { act({ k: 'run' }); save(); draw(); }
+      else if (k === 'clear') { act({ k: 'clear' }); save(); draw(); }
+      else if (k === 'copy') {
+        var v = t.getAttribute('data-v');
+        var txt = v === 'GFP' ? D.gfp : (D.products[v] ? D.products[v].dna : D.plasmids[v].dna);
+        copy(txt, function (okc) { act({ k: 'copied', v: okc ? v : '' }); if (!okc) act({ k: 'msg', v: 'This browser would not let the page copy. Select the sequence and copy it yourself.' }); draw(); });
+      }
+      else if (k === 'copyseq') {
+        var r = resultFor(s, s.product);
+        copy(r && r.finished ? r.finished : '', function (okc) { act({ k: 'msg', v: okc ? 'The finished plasmid is on your clipboard.' : 'This browser would not let the page copy.' }); draw(); });
+      }
+      else if (k === 'shareit') {
+        /* Astra V1 #2: a link off an unfinished card is a draft, and must never say "paste it into Submit
+           Work". Only a card with both products at 8 of 8 invites the hand-in. */
+        var link = toLink(), done = bothPass(s);
+        var a40 = resultFor(s, 'TB-40'), a11 = resultFor(s, 'TB-11');
+        var missing = [];
+        if (!(a40 && a40.ok)) missing.push(D.products['TB-40'].name + (a40 ? ' (check ' + (a40.checks.filter(function (c) { return !c.pass; })[0] || { n: '?' }).n + ' still to fix)' : ' (not run yet)'));
+        if (!(a11 && a11.ok)) missing.push(D.products['TB-11'].name + (a11 ? ' (check ' + (a11.checks.filter(function (c) { return !c.pass; })[0] || { n: '?' }).n + ' still to fix)' : ' (not run yet)'));
+        copy(link, function (okc) {
+          var msg, kind;
+          if (done) {
+            msg = (okc ? 'Your share link is on your clipboard. ' : 'Copying was blocked, so copy this link by hand: ' + link + ' \u2014 ')
+              + 'Both products show 8 of 8 and your pass code is on the card, so this link is finished. '
+              + 'Paste it into Submit Work, and attach your screenshot as well. Submit Work needs both.';
+            kind = 'good';
+          } else {
+            msg = 'DRAFT LINK \u2014 not ready to hand in. ' + missing.join('. ') + '. '
+              + 'This link opens your card as it is now, with no pass code on it. Keep it if you want to look at '
+              + 'your work on another computer. Do not paste it into Submit Work yet. '
+              + (okc ? 'It is on your clipboard.' : 'Copying was blocked, so copy it by hand: ' + link);
+            kind = 'bad';
+          }
+          act({ k: 'msg', v: msg, kind: kind });
+          act({ k: 'share' }); draw();
+        });
+      }
+      else if (k === 'compact') { act({ k: 'compact' }); draw(); }
+      else if (k === 'shot') {
+        act({ k: 'msg', v: 'Screenshot the card above, with both products green and the pass code showing. If the card is taller than your screen, press "Make it fit one screenshot" first. Name the picture firstname_lastname_construct_record.png. On a Mac press Command and Shift and 4. On Windows press the Windows key and Shift and S. On a Chromebook press Shift and Ctrl and the window key.' });
+        draw();
+      }
+    });
+    /* Astra V1 #1: `change` on a text box fires when it loses focus, which is exactly when the student is
+       clicking the NEXT box or the Share button. Rebuilding the page there threw away the node the click was
+       heading for, so the second click did nothing and the Share click never ran. Nothing that fires on blur
+       redraws the page any more: the value is already in state from `input`, so it is only saved. */
+    el.addEventListener('input', function (ev) {
+      var t = ev.target.closest('[data-k]'); if (!t) return;
+      var k = t.getAttribute('data-k');
+      if (k === 'set') { act({ k: 'set', f: t.getAttribute('data-f'), v: t.value }); if (t.tagName === 'SELECT') draw(); else touch(); }
+      else if (k === 'product') { act({ k: 'product', v: t.value }); draw(); }
+      else if (k === 'name') { act({ k: 'name', v: t.value }); liveName(); touch(); }
+    });
+    el.addEventListener('change', function (ev) {
+      var t = ev.target.closest('[data-k]'); if (!t) return;
+      var ck = t.getAttribute('data-k');
+      if (ck === 'product') { act({ k: 'product', v: t.value }); draw(); }
+      else if (ck === 'set') {
+        act({ k: 'set', f: t.getAttribute('data-f'), v: t.value });
+        if (t.tagName === 'SELECT') { save(); draw(); }   // a dropdown's change is the student's choice, not a blur
+        else { save(); chip(); }                          // a textarea's change IS the blur: save, never redraw
+      }
+      else if (ck === 'name') { save(); chip(); }
+    });
+    /* Astra V1 #4: warn before a reload throws typing away. */
+    window.addEventListener('beforeunload', function (e) {
+      if (!s.dirty || s.readOnly) return;
+      e.preventDefault(); e.returnValue = ''; return '';
+    });
+    window.addEventListener('storage', function (e) {
+      if (e.key !== KEY || s.readOnly) return;
+      var disk = load(); if (!disk) return;
+      if (!s.at || (disk.at && disk.at > s.at)) { s.runs = disk.runs || s.runs; s.at = disk.at; draw(); }
+    });
+
+    function copy(text, done) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+      } else { done(false); }
+    }
+    draw();
+  }
+
+  G.CB = { init: init, reduce: reduce, view: view, mount: mount, resultFor: resultFor, bothPass: bothPass, passCode: passCode };
+})(window);
+
+</script>
+<script>CB.mount(document.getElementById('app'));</script>
+</body>
+</html>
